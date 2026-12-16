@@ -69,6 +69,10 @@
         pickup_maps_url_2: '',
         pickup_hours_2: '',
         weekly_expenses: 0,
+        closes_at: '',
+        whatsapp_group_url: '',
+        min_delivery_total: 0,
+        free_delivery_above: 0,
         delivery_enabled: true,
         delivery_fee: 25
       },
@@ -96,6 +100,7 @@
       editingProductId: null,
       productModalOpen: false,
       confirmArchiveOpen: false,
+      quickViewProductId: null,
     };
 
     function esc(str) {
@@ -163,8 +168,69 @@
       return getActiveProducts().some(p => getRemaining(p) > 0);
     }
 
+    function isClosedBySchedule() {
+      const ca = (state.saleConfig.closes_at || '').trim();
+      if (!ca) return false;
+      const t = new Date(ca).getTime();
+      return !isNaN(t) && Date.now() >= t;
+    }
+
     function isSaleEffectivelyOpen() {
-      return Boolean(state.saleConfig.is_open) && isAnyStockLeft();
+      return Boolean(state.saleConfig.is_open) && isAnyStockLeft() && !isClosedBySchedule();
+    }
+
+    function getClosingBadgeText() {
+      const ca = (state.saleConfig.closes_at || '').trim();
+      if (!ca) return '';
+      const target = new Date(ca).getTime();
+      if (isNaN(target)) return '';
+      const diffMs = target - Date.now();
+      if (diffMs <= 0) return '';
+      const totalMin = Math.floor(diffMs / 60000);
+      const days = Math.floor(totalMin / 1440);
+      const hrs = Math.floor((totalMin % 1440) / 60);
+      const mins = totalMin % 60;
+      if (days > 0) return `נסגרת בעוד ${days} ימים ו-${hrs} שעות`;
+      if (hrs > 0) return `נסגרת בעוד ${hrs} שעות ו-${mins} דק׳`;
+      return `נסגרת בעוד ${mins} דקות!`;
+    }
+
+    function getSavedCustomer() {
+      try {
+        return JSON.parse(localStorage.getItem('tamar_customer_info') || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCustomerInfo(name, phone, address) {
+      try {
+        localStorage.setItem('tamar_customer_info', JSON.stringify({ name, phone, address }));
+      } catch (e) {}
+    }
+
+    function copyTextToClipboard(text, msg = 'הועתק ללוח!') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg, 'success')).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg, 'success');
+      } catch (e) {
+        showToast('לא ניתן להעתיק אוטומטית', 'error');
+      }
+      ta.remove();
     }
 
     function getCartItems() {
@@ -233,6 +299,64 @@
       }
       render();
     });
+
+    function openQuickView(prodId) {
+      ui.quickViewProductId = prodId;
+      render();
+    }
+
+    function closeQuickView() {
+      ui.quickViewProductId = null;
+      render();
+    }
+
+    function renderQuickViewModal() {
+      if (!ui.quickViewProductId) return '';
+      const prod = state.products.find(p => p.id === ui.quickViewProductId);
+      if (!prod) return '';
+      const rem = getRemaining(prod);
+      const soldOut = rem <= 0;
+      const inCart = ui.cart[prod.id] || 0;
+      return `
+        <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onclick="if(event.target===this)closeQuickView()">
+          <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-[#EAE1DA] max-h-[90vh] overflow-y-auto">
+            <div class="relative aspect-[4/3] bg-[#FAF7F4]">
+              <img src="${esc(prod.image_url)}" alt="${esc(prod.name)}" class="w-full h-full object-cover" />
+              <button onclick="closeQuickView()" class="absolute top-3 left-3 w-8 h-8 rounded-full bg-white/90 text-[#3D322E] font-bold shadow">✕</button>
+              <div class="absolute top-3 right-3 flex gap-1.5">
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${soldOut ? 'bg-stone-800 text-white' : 'bg-white/95 text-emerald-700'}">${soldOut ? 'אזל מהמלאי' : 'במלאי'}</span>
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#FBF1EB]/95 text-[#3D322E] shadow-sm">${esc(prod.kosher)}</span>
+              </div>
+            </div>
+            <div class="p-5 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-lg font-extrabold">${esc(prod.name)}</h3>
+                <span class="text-lg font-extrabold text-[#87756E] ltr-num">₪${prod.price}</span>
+              </div>
+              <p class="text-sm text-[#6E615B] leading-relaxed">${esc(prod.description)}</p>
+              ${(prod.allergens || '').trim() ? `
+                <div class="p-2.5 rounded-xl bg-[#FAF7F4] border border-[#EAE1DA] text-xs text-[#6E615B]">
+                  <strong class="text-[#3D322E]">אלרגנים / הערות:</strong> ${esc(prod.allergens)}
+                </div>
+              ` : ''}
+              <div class="pt-2">
+                ${soldOut ? `
+                  <button disabled class="w-full py-3 rounded-xl bg-stone-100 text-stone-400 font-bold text-sm">אזל מהמלאי</button>
+                ` : inCart > 0 ? `
+                  <div class="flex items-center justify-between bg-[#FBF1EB] rounded-xl p-2 border border-[#F2DDD0]">
+                    <button onclick="updateCart('${prod.id}', -1)" class="w-10 h-10 rounded-lg bg-white text-[#3D322E] font-bold shadow-sm">-</button>
+                    <span class="text-sm font-extrabold">${inCart} בסל</span>
+                    <button onclick="updateCart('${prod.id}', 1)" class="w-10 h-10 rounded-lg bg-[#A6958E] text-white font-bold shadow-sm">+</button>
+                  </div>
+                ` : `
+                  <button onclick="updateCart('${prod.id}', 1)" class="w-full py-3 rounded-xl bg-[#A6958E] hover:bg-[#87756E] text-white font-bold text-sm shadow">הוסף להזמנה</button>
+                `}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
 
     function renderCustomerHeader() {
       const cfg = state.saleConfig;
@@ -376,6 +500,11 @@
       const cfg = state.saleConfig;
       const cartItems = getCartItems();
       const subtotal = getCartSubtotal();
+      const savedCust = getSavedCustomer();
+      const minDeliv = Number(cfg.min_delivery_total || 0);
+      const freeAbove = Number(cfg.free_delivery_above || 0);
+      const effectiveDelivFee = (freeAbove > 0 && subtotal >= freeAbove) ? 0 : Number(cfg.delivery_fee || 0);
+      const delivAllowed = Boolean(cfg.delivery_enabled) && (minDeliv <= 0 || subtotal >= minDeliv);
 
       if (ui.lastCreatedOrder) {
         const order = ui.lastCreatedOrder;
@@ -468,7 +597,7 @@
               `).join('')}
               <div id="checkout-delivery-row" class="hidden flex justify-between text-sm text-[#6E615B] pt-1 border-t border-[#EAE1DA]">
                 <span>דמי משלוח</span>
-                <span class="ltr-num">₪${cfg.delivery_fee}</span>
+                <span class="ltr-num">${effectiveDelivFee === 0 ? 'חינם!' : `₪${effectiveDelivFee}`}</span>
               </div>
               <div class="flex justify-between font-extrabold text-base pt-2 border-t border-[#EAE1DA]">
                 <span>סה״כ</span>
@@ -479,12 +608,12 @@
             <form id="checkout-form" onsubmit="submitOrder(event)" class="space-y-3.5">
               <div>
                 <label class="block text-xs font-bold mb-1">שם מלא *</label>
-                <input id="co-name" type="text" required placeholder="למשל: יעל ישראלי" class="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE1DA] text-sm focus:outline-none focus:border-[#A6958E]" />
+                <input id="co-name" type="text" required value="${esc(savedCust.name || '')}" placeholder="למשל: יעל ישראלי" class="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE1DA] text-sm focus:outline-none focus:border-[#A6958E]" />
               </div>
 
               <div>
                 <label class="block text-xs font-bold mb-1">מספר טלפון (לווטסאפ כשהזמנה מוכנה) *</label>
-                <input id="co-phone" type="tel" required placeholder="050-1234567" class="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE1DA] text-sm ltr-num text-right focus:outline-none focus:border-[#A6958E]" />
+                <input id="co-phone" type="tel" required value="${esc(savedCust.phone || '')}" placeholder="050-1234567" class="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE1DA] text-sm ltr-num text-right focus:outline-none focus:border-[#A6958E]" />
               </div>
 
               <div>
@@ -504,17 +633,21 @@
                       </div>
                     </label>
                   ` : ''}
-                  ${cfg.delivery_enabled ? `
+                  ${cfg.delivery_enabled ? (delivAllowed ? `
                     <label class="cursor-pointer">
-                      <input type="radio" name="fulfillmentChoice" value="delivery" onchange="onFulfillmentChoiceChange('delivery', ${subtotal})" class="peer hidden" />
+                      <input type="radio" name="fulfillmentChoice" value="delivery" onchange="onFulfillmentChoiceChange('delivery', ${subtotal}, ${effectiveDelivFee})" class="peer hidden" />
                       <div class="p-2.5 rounded-xl border border-[#EAE1DA] text-xs font-semibold peer-checked:bg-[#FBF1EB] peer-checked:border-[#A6958E]">
-                        🚗 משלוח בתשלום (<span class="ltr-num">+₪${cfg.delivery_fee}</span>)
+                        🚗 משלוח (${effectiveDelivFee === 0 ? 'חינם!' : `<span class="ltr-num">+₪${effectiveDelivFee}</span>`})
                       </div>
                     </label>
-                  ` : ''}
+                  ` : `
+                    <div class="p-2.5 rounded-xl border border-dashed border-[#EAE1DA] text-xs text-[#6E615B] bg-[#FAF7F4]">
+                      🚗 משלוח זמין בהזמנה מ-<span class="ltr-num font-bold">₪${minDeliv}</span> ומעלה
+                    </div>
+                  `) : ''}
                 </div>
                 <div id="co-delivery-box" class="hidden mt-2">
-                  <input id="co-address" type="text" placeholder="כתובת מלאה למשלוח (יישוב, רחוב, בית)" class="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE1DA] text-sm focus:outline-none focus:border-[#A6958E]" />
+                  <input id="co-address" type="text" value="${esc(savedCust.address || '')}" placeholder="כתובת מלאה למשלוח (יישוב, רחוב, בית)" class="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE1DA] text-sm focus:outline-none focus:border-[#A6958E]" />
                 </div>
               </div>
 
@@ -533,6 +666,16 @@
                     <input type="radio" name="paymentMethod" value="cash" class="peer hidden" />
                     <div class="p-2.5 rounded-xl border border-[#EAE1DA] text-center text-xs font-bold peer-checked:bg-[#FBF1EB] peer-checked:border-[#A6958E]">מזומן</div>
                   </label>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-[#FAF7F4] border border-[#EAE1DA] space-y-2">
+                <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                  <input id="co-is-gift" type="checkbox" onchange="document.getElementById('co-gift-box').classList.toggle('hidden', !this.checked)" class="w-4 h-4 accent-[#A6958E]" />
+                  <span>🎁 זו הזמנה כמתנה (הוסף כרטיס ברכה)</span>
+                </label>
+                <div id="co-gift-box" class="hidden">
+                  <input id="co-gift-msg" type="text" placeholder="הקדשה קצרה לכרטיס הברכה..." class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] text-xs bg-white focus:outline-none focus:border-[#A6958E]" />
                 </div>
               </div>
 
@@ -572,9 +715,16 @@
           <section class="bg-white rounded-2xl p-4 sm:p-5 border border-[#EAE1DA] shadow-sm mb-5">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold mb-2 ${open ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-stone-100 text-stone-600 border border-stone-200'}">
-                  <span class="w-2 h-2 rounded-full ${open ? 'bg-emerald-500' : 'bg-stone-400'}"></span>
-                  ${open ? 'המכירה פתוחה להזמנות' : 'המכירה סגורה כרגע'}
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${open ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-stone-100 text-stone-600 border border-stone-200'}">
+                    <span class="w-2 h-2 rounded-full ${open ? 'bg-emerald-500' : 'bg-stone-400'}"></span>
+                    ${open ? 'המכירה פתוחה להזמנות' : 'המכירה סגורה כרגע'}
+                  </div>
+                  ${open && getClosingBadgeText() ? `
+                    <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#FBF1EB] text-[#87756E] border border-[#F2DDD0]">
+                      ⏳ ${esc(getClosingBadgeText())}
+                    </div>
+                  ` : ''}
                 </div>
                 <h2 class="text-xl font-extrabold text-[#3D322E]">${esc(cfg.title)}</h2>
               </div>
@@ -587,10 +737,17 @@
           </section>
 
           ${!open ? `
-            <section class="bg-white rounded-2xl p-8 text-center border border-[#EAE1DA] shadow-sm">
-              <div class="text-4xl mb-3">🍪</div>
-              <h3 class="text-lg font-bold mb-2">המכירה השבועית אינה פעילה כרגע</h3>
-              <p class="text-sm text-[#6E615B] max-w-md mx-auto">${esc(cfg.closed_message)}</p>
+            <section class="bg-white rounded-2xl p-8 text-center border border-[#EAE1DA] shadow-sm space-y-4">
+              <div class="text-4xl">🍪</div>
+              <div>
+                <h3 class="text-lg font-bold mb-2">המכירה השבועית אינה פעילה כרגע</h3>
+                <p class="text-sm text-[#6E615B] max-w-md mx-auto">${esc(cfg.closed_message)}</p>
+              </div>
+              ${(cfg.whatsapp_group_url || '').trim() ? `
+                <a href="${esc(cfg.whatsapp_group_url)}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow transition">
+                  <span>💬 הצטרפו לקבוצת העדכונים למכירה הבאה</span>
+                </a>
+              ` : ''}
             </section>
           ` : `
             <div class="flex gap-2 overflow-x-auto pb-2 mb-4">
@@ -610,13 +767,14 @@
                   const inCart = ui.cart[prod.id] || 0;
                   return `
                     <article class="bg-white rounded-2xl overflow-hidden border border-[#EAE1DA] shadow-sm flex flex-col ${soldOut ? 'opacity-75' : ''}">
-                      <div class="relative aspect-[4/3] bg-[#FAF7F4] overflow-hidden">
-                        <img src="${esc(prod.image_url)}" alt="${esc(prod.name)}" class="w-full h-full object-cover ${soldOut ? 'grayscale-[40%]' : ''}" />
-                        <div class="absolute top-3 right-3 flex gap-1.5">
+                      <div onclick="openQuickView('${esc(prod.id)}')" class="relative aspect-[4/3] bg-[#FAF7F4] overflow-hidden cursor-pointer group">
+                        <img src="${esc(prod.image_url)}" alt="${esc(prod.name)}" class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300 ${soldOut ? 'grayscale-[40%]' : ''}" />
+                        <div class="absolute top-3 right-3 flex flex-wrap gap-1.5">
                           <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm ${soldOut ? 'bg-stone-800 text-white' : 'bg-white/95 text-emerald-700'}">
                             ${soldOut ? 'אזל מהמלאי' : 'במלאי'}
                           </span>
                           <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#FBF1EB]/95 text-[#3D322E] shadow-sm">${esc(prod.kosher)}</span>
+                          ${(prod.badge || '').trim() ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#3D322E] text-[#F2DDD0] shadow-sm">★ ${esc(prod.badge)}</span>` : ''}
                         </div>
                       </div>
                       <div class="p-4 flex-1 flex flex-col justify-between gap-3">
@@ -672,6 +830,7 @@
           <span>© ${esc(cfg.business_name)} • קונדיטוריה ביתית</span>
         </footer>
 
+        ${renderQuickViewModal()}
         ${renderCheckoutModal()}
         ${renderTrackInputModal()}
         ${renderOrderTrackingModal()}
@@ -755,7 +914,13 @@
           </section>
 
           <section class="bg-white rounded-2xl p-4 border border-[#EAE1DA] shadow-sm">
-            <h3 class="text-sm font-extrabold mb-2.5">👩‍🍳 סיכום הכנה למטבח (הזמנות פעילות)</h3>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <h3 class="text-sm font-extrabold">👩‍🍳 סיכום הכנה למטבח (הזמנות פעילות)</h3>
+              <div class="flex gap-1.5">
+                <button onclick="copyKitchenSummary()" class="px-2.5 py-1.5 rounded-lg bg-[#FAF7F4] border border-[#EAE1DA] text-[11px] font-bold hover:bg-[#F2DDD0]">📋 העתק הכנה</button>
+                <button onclick="copyDeliveryList()" class="px-2.5 py-1.5 rounded-lg bg-[#FAF7F4] border border-[#EAE1DA] text-[11px] font-bold hover:bg-[#F2DDD0]">🚗 העתק משלוחים</button>
+              </div>
+            </div>
             ${prepEntries.length === 0 ? `<p class="text-xs text-[#6E615B]">אין כרגע פריטים פתוחים להכנה.</p>` : `
               <div class="flex flex-wrap gap-2">
                 ${prepEntries.map(([name, qty]) => `
@@ -790,6 +955,7 @@
                     <span><strong>קבלה:</strong> ${ord.fulfillment === 'pickup' ? `איסוף (${esc(ord.pickup_location || state.saleConfig.pickup_location)})` : `משלוח (${esc(ord.delivery_address)})`}</span>
                     <span><strong>תשלום:</strong> ${ord.payment_method === 'bit' ? 'Bit' : ord.payment_method === 'paybox' ? 'PayBox' : 'מזומן'}</span>
                   </div>
+                  ${ord.is_gift ? `<div class="text-[11px] text-[#87756E] font-bold">🎁 מתנה${ord.gift_message ? `: "${esc(ord.gift_message)}"` : ''}</div>` : ''}
                   ${ord.notes ? `<div class="text-[11px] text-[#3D322E]"><strong>הערה:</strong> ${esc(ord.notes)}</div>` : ''}
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -854,12 +1020,24 @@
                 <label class="block font-bold mb-1">קישור ניווט 2 (Waze / Maps)</label>
                 <input type="text" value="${esc(cfg.pickup_maps_url_2 || '')}" onchange="updateSaleField('pickup_maps_url_2', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] ltr-num text-right" />
               </div>
-              <div class="flex items-center gap-3 pt-2">
+              <div>
+                <label class="block font-bold mb-1">סגירה אוטומטית בתאריך ושעה (אופציונלי)</label>
+                <input type="datetime-local" value="${esc(cfg.closes_at || '')}" onchange="updateSaleField('closes_at', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] ltr-num text-right" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">קישור לקבוצת עדכונים בווטסאפ (מוצג כשהמכירה סגורה)</label>
+                <input type="url" value="${esc(cfg.whatsapp_group_url || '')}" placeholder="https://chat.whatsapp.com/..." onchange="updateSaleField('whatsapp_group_url', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] ltr-num text-right" />
+              </div>
+              <div class="sm:col-span-2 flex flex-wrap items-center gap-3 pt-2 border-t border-[#EAE1DA]">
                 <label class="flex items-center gap-2 font-bold cursor-pointer">
                   <input type="checkbox" ${cfg.delivery_enabled ? 'checked' : ''} onchange="updateSaleField('delivery_enabled', this.checked)" class="w-4 h-4 accent-[#A6958E]" />
-                  אפשר משלוח בתשלום
+                  משלוח (₪)
                 </label>
-                <input type="number" min="0" value="${cfg.delivery_fee}" onchange="updateSaleField('delivery_fee', Number(this.value))" class="w-24 px-2.5 py-1.5 rounded-xl border border-[#EAE1DA] ltr-num" placeholder="₪" />
+                <input type="number" min="0" value="${cfg.delivery_fee}" onchange="updateSaleField('delivery_fee', Number(this.value))" class="w-20 px-2.5 py-1.5 rounded-xl border border-[#EAE1DA] ltr-num" title="עלות משלוח" />
+                <label class="font-bold mr-2">מינימום למשלוח (₪):</label>
+                <input type="number" min="0" value="${cfg.min_delivery_total || 0}" onchange="updateSaleField('min_delivery_total', Number(this.value))" class="w-20 px-2.5 py-1.5 rounded-xl border border-[#EAE1DA] ltr-num" />
+                <label class="font-bold mr-2">חינם מעל (₪):</label>
+                <input type="number" min="0" value="${cfg.free_delivery_above || 0}" onchange="updateSaleField('free_delivery_above', Number(this.value))" class="w-20 px-2.5 py-1.5 rounded-xl border border-[#EAE1DA] ltr-num" />
               </div>
             </div>
           </section>
@@ -1036,12 +1214,27 @@
                   <input id="pm-price" type="number" min="1" required value="${prod ? prod.price : 60}" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] ltr-num text-right" />
                 </div>
               </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-bold mb-1">כשרות</label>
+                  <select id="pm-kosher" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] bg-white">
+                    <option value="חלבי" ${!prod || prod.kosher === 'חלבי' ? 'selected' : ''}>חלבי</option>
+                    <option value="פרווה" ${prod && prod.kosher === 'פרווה' ? 'selected' : ''}>פרווה</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold mb-1">תגית הדגשה</label>
+                  <select id="pm-badge" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] bg-white">
+                    <option value="" ${!prod || !prod.badge ? 'selected' : ''}>ללא</option>
+                    <option value="חדש השבוע" ${prod && prod.badge === 'חדש השבוע' ? 'selected' : ''}>חדש השבוע</option>
+                    <option value="הכי נמכר" ${prod && prod.badge === 'הכי נמכר' ? 'selected' : ''}>הכי נמכר</option>
+                    <option value="מומלץ" ${prod && prod.badge === 'מומלץ' ? 'selected' : ''}>מומלץ</option>
+                  </select>
+                </div>
+              </div>
               <div>
-                <label class="block font-bold mb-1">כשרות</label>
-                <select id="pm-kosher" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] bg-white">
-                  <option value="חלבי" ${!prod || prod.kosher === 'חלבי' ? 'selected' : ''}>חלבי</option>
-                  <option value="פרווה" ${prod && prod.kosher === 'פרווה' ? 'selected' : ''}>פרווה</option>
-                </select>
+                <label class="block font-bold mb-1">אלרגנים / הערת רכיבים (אופציונלי)</label>
+                <input id="pm-allergens" type="text" value="${prod ? esc(prod.allergens || '') : ''}" placeholder="למשל: מכיל גלוטן, חלב, אגוזים" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA]" />
               </div>
               <div>
                 <label class="block font-bold mb-1">תיאור המוצר</label>
@@ -1140,16 +1333,17 @@
       render();
     }
 
-    function onFulfillmentChoiceChange(val, subtotal) {
+    function onFulfillmentChoiceChange(val, subtotal, feeOverride) {
       const delivBox = document.getElementById('co-delivery-box');
       const delivRow = document.getElementById('checkout-delivery-row');
       const totalDisp = document.getElementById('checkout-total-display');
       const addrInput = document.getElementById('co-address');
+      const fee = feeOverride !== undefined ? Number(feeOverride) : Number(state.saleConfig.delivery_fee || 0);
       if (val === 'delivery') {
         delivBox?.classList.remove('hidden');
         delivRow?.classList.remove('hidden');
         if (addrInput) addrInput.required = true;
-        if (totalDisp) totalDisp.textContent = `₪${subtotal + Number(state.saleConfig.delivery_fee || 0)}`;
+        if (totalDisp) totalDisp.textContent = `₪${subtotal + fee}`;
       } else {
         delivBox?.classList.add('hidden');
         delivRow?.classList.add('hidden');
@@ -1171,6 +1365,8 @@
       const address = document.getElementById('co-address')?.value.trim() || '';
       const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'bit';
       const notes = document.getElementById('co-notes')?.value.trim() || '';
+      const isGift = Boolean(document.getElementById('co-is-gift')?.checked);
+      const giftMsg = isGift ? (document.getElementById('co-gift-msg')?.value.trim() || '') : '';
 
       const cartItems = getCartItems();
       if (!name || !phone || cartItems.length === 0) {
@@ -1178,6 +1374,7 @@
         return;
       }
 
+      saveCustomerInfo(name, phone, address);
       const payloadItems = cartItems.map(({ product, qty }) => ({ productId: product.id, qty }));
       const { data, error } = await sb.rpc('place_order', {
         p_customer_name: name,
@@ -1187,7 +1384,9 @@
         p_payment_method: paymentMethod,
         p_notes: notes,
         p_items: payloadItems,
-        p_pickup_location: fulfillment === 'pickup' ? chosenPickupLoc : ''
+        p_pickup_location: fulfillment === 'pickup' ? chosenPickupLoc : '',
+        p_is_gift: isGift,
+        p_gift_message: giftMsg
       });
 
       if (error) {
@@ -1294,6 +1493,24 @@
     function setAdminTab(tab) {
       ui.adminTab = tab;
       render();
+    }
+
+    function copyKitchenSummary() {
+      const activeOrders = state.orders.filter(o => o.status !== 'בוטלה' && o.status !== 'נאסף');
+      const prepMap = {};
+      for (const ord of activeOrders) {
+        for (const it of (ord.items || [])) prepMap[it.name] = (prepMap[it.name] || 0) + it.qty;
+      }
+      const lines = Object.entries(prepMap).map(([n, q]) => `• ${q}× ${n}`);
+      if (lines.length === 0) { showToast('אין פריטים להכנה כרגע', 'info'); return; }
+      copyTextToClipboard(`👩‍🍳 סיכום הכנה למטבח (${state.saleConfig.title}):\n` + lines.join('\n'), 'סיכום המטבח הועתק!');
+    }
+
+    function copyDeliveryList() {
+      const delivs = state.orders.filter(o => o.fulfillment === 'delivery' && o.status !== 'בוטלה' && o.status !== 'נאסף');
+      if (delivs.length === 0) { showToast('אין משלוחים פתוחים כרגע', 'info'); return; }
+      const lines = delivs.map(o => `• ${o.customer_name} (${o.customer_phone}) — ${o.delivery_address} [${(o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ')}]`);
+      copyTextToClipboard(`🚗 רשימת משלוחים (${state.saleConfig.title}):\n` + lines.join('\n'), 'רשימת המשלוחים הועתקה!');
     }
 
     function setOrderFilter(st) {
@@ -1410,16 +1627,18 @@
       const category_id = document.getElementById('pm-cat')?.value;
       const price = Number(document.getElementById('pm-price')?.value || 0);
       const kosher = document.getElementById('pm-kosher')?.value || 'חלבי';
+      const badge = document.getElementById('pm-badge')?.value || '';
+      const allergens = document.getElementById('pm-allergens')?.value.trim() || '';
       const description = document.getElementById('pm-desc')?.value.trim() || '';
       const image_url = document.getElementById('pm-image-url')?.value || state.saleConfig.logo_url;
       if (!name || price <= 0) return;
 
       if (ui.editingProductId) {
-        await sb.from('products').update({ name, category_id, price, kosher, description, image_url }).eq('id', ui.editingProductId);
+        await sb.from('products').update({ name, category_id, price, kosher, badge, allergens, description, image_url }).eq('id', ui.editingProductId);
       } else {
         await sb.from('products').insert({
           id: 'prod-' + Date.now(),
-          category_id, name, price, kosher, description, image_url,
+          category_id, name, price, kosher, badge, allergens, description, image_url,
           active_in_sale: true, stock_limit: 5, sold_count: 0
         });
       }
