@@ -65,6 +65,10 @@
         pickup_location: '',
         pickup_maps_url: '',
         pickup_hours: '',
+        pickup_location_2: '',
+        pickup_maps_url_2: '',
+        pickup_hours_2: '',
+        weekly_expenses: 0,
         delivery_enabled: true,
         delivery_fee: 25
       },
@@ -187,11 +191,29 @@
       return '972' + digits;
     }
 
+    function getOrderPickupDetails(order) {
+      const cfg = state.saleConfig;
+      const loc = (order.pickup_location || '').trim();
+      if (loc && cfg.pickup_location_2 && loc === cfg.pickup_location_2.trim()) {
+        return {
+          location: cfg.pickup_location_2,
+          hours: cfg.pickup_hours_2 || cfg.pickup_hours,
+          mapsUrl: cfg.pickup_maps_url_2 || ''
+        };
+      }
+      return {
+        location: loc || cfg.pickup_location,
+        hours: cfg.pickup_hours,
+        mapsUrl: cfg.pickup_maps_url || ''
+      };
+    }
+
     function buildWhatsAppReadyUrl(order) {
       const cfg = state.saleConfig;
       const itemsText = (order.items || []).map(i => `• ${i.qty}× ${i.name}`).join('\n');
+      const pk = getOrderPickupDetails(order);
       const pickupInfo = order.fulfillment === 'pickup'
-        ? `\n📍 איסוף מ: ${cfg.pickup_location}\n🕒 שעות איסוף: ${cfg.pickup_hours}${cfg.pickup_maps_url ? `\n🗺️ ניווט: ${cfg.pickup_maps_url}` : ''}`
+        ? `\n📍 איסוף מ: ${pk.location}\n🕒 שעות איסוף: ${pk.hours}${pk.mapsUrl ? `\n🗺️ ניווט: ${pk.mapsUrl}` : ''}`
         : `\n🚗 ההזמנה תצא למשלוח לכתובת: ${order.delivery_address}`;
       const msg = `היי ${order.customer_name}! 🌸\nההזמנה שלך מ-${cfg.business_name} (מס' ${order.id}) מוכנה!\n\nמה בהזמנה:\n${itemsText}${pickupInfo}\n\nנתראה!`;
       return `https://wa.me/${formatPhoneForWa(order.customer_phone)}?text=${encodeURIComponent(msg)}`;
@@ -325,14 +347,17 @@
                   </div>
                 </div>
 
-                ${order.fulfillment === 'pickup' ? `
-                  <div class="bg-[#FBF1EB] rounded-xl p-3 text-xs space-y-1 border border-[#F2DDD0]">
-                    <div class="font-bold text-[#3D322E]">📍 פרטי איסוף:</div>
-                    <div>${esc(cfg.pickup_location)}</div>
-                    <div>🕒 ${esc(cfg.pickup_hours)}</div>
-                    ${cfg.pickup_maps_url ? `<a href="${esc(cfg.pickup_maps_url)}" target="_blank" rel="noopener" class="inline-block mt-1 text-[#87756E] underline font-semibold">פתח בניווט (Waze / Maps)</a>` : ''}
-                  </div>
-                ` : `
+                ${order.fulfillment === 'pickup' ? (() => {
+                  const pk = getOrderPickupDetails(order);
+                  return `
+                    <div class="bg-[#FBF1EB] rounded-xl p-3 text-xs space-y-1 border border-[#F2DDD0]">
+                      <div class="font-bold text-[#3D322E]">📍 פרטי איסוף:</div>
+                      <div>${esc(pk.location)}</div>
+                      <div>🕒 ${esc(pk.hours)}</div>
+                      ${pk.mapsUrl ? `<a href="${esc(pk.mapsUrl)}" target="_blank" rel="noopener" class="inline-block mt-1 text-[#87756E] underline font-semibold">פתח בניווט (Waze / Maps)</a>` : ''}
+                    </div>
+                  `;
+                })() : `
                   <div class="bg-[#FBF1EB] rounded-xl p-3 text-xs space-y-1 border border-[#F2DDD0]">
                     <div class="font-bold text-[#3D322E]">🚗 משלוח לכתובת:</div>
                     <div>${esc(order.delivery_address)}</div>
@@ -397,10 +422,13 @@
               `}
 
               <div class="p-3 rounded-xl bg-[#FAF7F4] border border-[#EAE1DA] text-xs space-y-1">
-                ${order.fulfillment === 'pickup' ? `
-                  <div class="font-bold">📍 איסוף עצמי: ${esc(cfg.pickup_location)}</div>
-                  <div>🕒 ${esc(cfg.pickup_hours)}</div>
-                ` : `
+                ${order.fulfillment === 'pickup' ? (() => {
+                  const pk = getOrderPickupDetails(order);
+                  return `
+                    <div class="font-bold">📍 איסוף עצמי: ${esc(pk.location)}</div>
+                    <div>🕒 ${esc(pk.hours)}</div>
+                  `;
+                })() : `
                   <div class="font-bold">🚗 משלוח לכתובת: ${esc(order.deliveryAddress)}</div>
                 `}
                 <div class="text-[#6E615B]">נעדכן אותך בווטסאפ ברגע שההזמנה מוכנה!</div>
@@ -459,24 +487,30 @@
               </div>
 
               <div>
-                <label class="block text-xs font-bold mb-1.5">אופן קבלה</label>
-                <div class="grid grid-cols-2 gap-2">
+                <label class="block text-xs font-bold mb-1.5">אופן קבלה ומיקום איסוף</label>
+                <div class="grid grid-cols-1 gap-2">
                   <label class="cursor-pointer">
-                    <input type="radio" name="fulfillment" value="pickup" checked onchange="onFulfillmentChange('pickup', ${subtotal})" class="peer hidden" />
-                    <div class="p-2.5 rounded-xl border border-[#EAE1DA] text-center text-xs font-semibold peer-checked:bg-[#FBF1EB] peer-checked:border-[#A6958E]">📍 איסוף עצמי (חינם)</div>
+                    <input type="radio" name="fulfillmentChoice" value="pickup1" checked onchange="onFulfillmentChoiceChange('pickup1', ${subtotal})" class="peer hidden" />
+                    <div class="p-2.5 rounded-xl border border-[#EAE1DA] text-xs font-semibold peer-checked:bg-[#FBF1EB] peer-checked:border-[#A6958E]">
+                      📍 איסוף: ${esc(cfg.pickup_location)} <span class="font-normal text-[#6E615B]">(${esc(cfg.pickup_hours)})</span>
+                    </div>
                   </label>
-                  ${cfg.delivery_enabled ? `
+                  ${(cfg.pickup_location_2 || '').trim() ? `
                     <label class="cursor-pointer">
-                      <input type="radio" name="fulfillment" value="delivery" onchange="onFulfillmentChange('delivery', ${subtotal})" class="peer hidden" />
-                      <div class="p-2.5 rounded-xl border border-[#EAE1DA] text-center text-xs font-semibold peer-checked:bg-[#FBF1EB] peer-checked:border-[#A6958E]">
-                        🚗 משלוח (<span class="ltr-num">+₪${cfg.delivery_fee}</span>)
+                      <input type="radio" name="fulfillmentChoice" value="pickup2" onchange="onFulfillmentChoiceChange('pickup2', ${subtotal})" class="peer hidden" />
+                      <div class="p-2.5 rounded-xl border border-[#EAE1DA] text-xs font-semibold peer-checked:bg-[#FBF1EB] peer-checked:border-[#A6958E]">
+                        📍 איסוף: ${esc(cfg.pickup_location_2)} <span class="font-normal text-[#6E615B]">(${esc(cfg.pickup_hours_2 || cfg.pickup_hours)})</span>
                       </div>
                     </label>
                   ` : ''}
-                </div>
-                <div id="co-pickup-box" class="mt-2 p-2.5 rounded-xl bg-[#FAF7F4] text-xs text-[#6E615B] border border-[#EAE1DA]">
-                  <div><strong class="text-[#3D322E]">מיקום איסוף:</strong> ${esc(cfg.pickup_location)}</div>
-                  <div><strong class="text-[#3D322E]">שעות:</strong> ${esc(cfg.pickup_hours)}</div>
+                  ${cfg.delivery_enabled ? `
+                    <label class="cursor-pointer">
+                      <input type="radio" name="fulfillmentChoice" value="delivery" onchange="onFulfillmentChoiceChange('delivery', ${subtotal})" class="peer hidden" />
+                      <div class="p-2.5 rounded-xl border border-[#EAE1DA] text-xs font-semibold peer-checked:bg-[#FBF1EB] peer-checked:border-[#A6958E]">
+                        🚗 משלוח בתשלום (<span class="ltr-num">+₪${cfg.delivery_fee}</span>)
+                      </div>
+                    </label>
+                  ` : ''}
                 </div>
                 <div id="co-delivery-box" class="hidden mt-2">
                   <input id="co-address" type="text" placeholder="כתובת מלאה למשלוח (יישוב, רחוב, בית)" class="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE1DA] text-sm focus:outline-none focus:border-[#A6958E]" />
@@ -543,9 +577,9 @@
                 </div>
                 <h2 class="text-xl font-extrabold text-[#3D322E]">${esc(cfg.title)}</h2>
               </div>
-              <div class="text-xs text-[#6E615B] bg-[#FAF7F4] px-3 py-2 rounded-xl border border-[#EAE1DA] space-y-0.5">
-                <div>📍 <strong>איסוף:</strong> ${esc(cfg.pickup_location)}</div>
-                <div>🕒 <strong>שעות:</strong> ${esc(cfg.pickup_hours)}</div>
+              <div class="text-xs text-[#6E615B] bg-[#FAF7F4] px-3 py-2 rounded-xl border border-[#EAE1DA] space-y-1">
+                <div>📍 <strong>איסוף${(cfg.pickup_location_2 || '').trim() ? ' 1' : ''}:</strong> ${esc(cfg.pickup_location)} • ${esc(cfg.pickup_hours)}</div>
+                ${(cfg.pickup_location_2 || '').trim() ? `<div>📍 <strong>איסוף 2:</strong> ${esc(cfg.pickup_location_2)} • ${esc(cfg.pickup_hours_2 || cfg.pickup_hours)}</div>` : ''}
                 ${cfg.delivery_enabled ? `<div>🚗 <strong>משלוח זמין</strong> (<span class="ltr-num">₪${cfg.delivery_fee}</span>)</div>` : ''}
               </div>
             </div>
@@ -684,8 +718,41 @@
         ? state.orders
         : state.orders.filter(o => o.status === ui.orderStatusFilter);
 
+      const expenses = Number(state.saleConfig.weekly_expenses || 0);
+      const paidRev = state.orders
+        .filter(o => ['שולם', 'מוכן לאיסוף', 'נאסף'].includes(o.status))
+        .reduce((s, o) => s + Number(o.total || 0), 0);
+      const pendingRev = state.orders
+        .filter(o => o.status === 'חדשה')
+        .reduce((s, o) => s + Number(o.total || 0), 0);
+      const pct = expenses > 0 ? Math.min(100, Math.round((paidRev / expenses) * 100)) : (paidRev > 0 ? 100 : 0);
+      const diff = paidRev - expenses;
+
       return `
         <div class="space-y-5">
+          <!-- Expense & Break-Even Tracker -->
+          <section class="bg-white rounded-2xl p-4 border border-[#EAE1DA] shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold">💰 מעקב הוצאות וכיסוי עלויות למכירה זו</h3>
+              <div class="flex items-center gap-2 text-xs">
+                <label class="font-bold text-[#6E615B]">הוצאות למכירה (₪):</label>
+                <input type="number" min="0" value="${expenses}" onchange="updateSaleField('weekly_expenses', Number(this.value))" class="w-24 px-2.5 py-1 rounded-lg border border-[#EAE1DA] text-center font-bold ltr-num" />
+              </div>
+            </div>
+            <div class="w-full h-3 bg-[#FAF7F4] rounded-full overflow-hidden border border-[#EAE1DA]">
+              <div class="h-full transition-all duration-300 ${diff >= 0 ? 'bg-emerald-500' : 'bg-[#A6958E]'}" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>
+                <span class="font-bold text-[#3D322E]">שולם בפועל: <span class="ltr-num">₪${paidRev}</span></span>
+                ${pendingRev > 0 ? `<span class="text-[#6E615B] mr-2">(ועוד <span class="ltr-num">₪${pendingRev}</span> ממתין לתשלום)</span>` : ''}
+              </div>
+              <div class="font-extrabold ${diff >= 0 ? 'text-emerald-700' : 'text-[#87756E]'}">
+                ${expenses <= 0 ? 'הזן סכום הוצאות לחישוב כיסוי' : diff >= 0 ? `כיסית 100%! רווח נקי: ₪${diff} 🎉` : `כוסו ${pct}% • נותר לכסות: ₪${Math.abs(diff)}`}
+              </div>
+            </div>
+          </section>
+
           <section class="bg-white rounded-2xl p-4 border border-[#EAE1DA] shadow-sm">
             <h3 class="text-sm font-extrabold mb-2.5">👩‍🍳 סיכום הכנה למטבח (הזמנות פעילות)</h3>
             ${prepEntries.length === 0 ? `<p class="text-xs text-[#6E615B]">אין כרגע פריטים פתוחים להכנה.</p>` : `
@@ -719,7 +786,7 @@
                 <div class="text-xs text-[#6E615B] space-y-1 bg-[#FAF7F4] p-2.5 rounded-xl border border-[#EAE1DA]">
                   ${(ord.items || []).map(it => `<div>• ${it.qty}× ${esc(it.name)} (<span class="ltr-num">₪${it.qty * it.price}</span>)</div>`).join('')}
                   <div class="pt-1 border-t border-[#EAE1DA] flex flex-wrap gap-3 text-[11px]">
-                    <span><strong>קבלה:</strong> ${ord.fulfillment === 'pickup' ? 'איסוף עצמי' : `משלוח (${esc(ord.delivery_address)})`}</span>
+                    <span><strong>קבלה:</strong> ${ord.fulfillment === 'pickup' ? `איסוף (${esc(ord.pickup_location || state.saleConfig.pickup_location)})` : `משלוח (${esc(ord.delivery_address)})`}</span>
                     <span><strong>תשלום:</strong> ${ord.payment_method === 'bit' ? 'Bit' : ord.payment_method === 'paybox' ? 'PayBox' : 'מזומן'}</span>
                   </div>
                   ${ord.notes ? `<div class="text-[11px] text-[#3D322E]"><strong>הערה:</strong> ${esc(ord.notes)}</div>` : ''}
@@ -767,12 +834,24 @@
                 <input type="text" value="${esc(cfg.pickup_hours)}" onchange="updateSaleField('pickup_hours', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA]" />
               </div>
               <div>
-                <label class="block font-bold mb-1">מיקום איסוף לשבוע זה</label>
+                <label class="block font-bold mb-1">מיקום איסוף 1</label>
                 <input type="text" value="${esc(cfg.pickup_location)}" onchange="updateSaleField('pickup_location', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA]" />
               </div>
               <div>
-                <label class="block font-bold mb-1">קישור לניווט (Waze / Maps)</label>
+                <label class="block font-bold mb-1">קישור ניווט 1 (Waze / Maps)</label>
                 <input type="text" value="${esc(cfg.pickup_maps_url)}" onchange="updateSaleField('pickup_maps_url', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] ltr-num text-right" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">מיקום איסוף 2 (אופציונלי)</label>
+                <input type="text" value="${esc(cfg.pickup_location_2 || '')}" placeholder="השאר ריק אם יש רק מיקום אחד" onchange="updateSaleField('pickup_location_2', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA]" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">שעות איסוף למיקום 2</label>
+                <input type="text" value="${esc(cfg.pickup_hours_2 || '')}" placeholder="למשל: שישי 11:00–13:00" onchange="updateSaleField('pickup_hours_2', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA]" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">קישור ניווט 2 (Waze / Maps)</label>
+                <input type="text" value="${esc(cfg.pickup_maps_url_2 || '')}" onchange="updateSaleField('pickup_maps_url_2', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] ltr-num text-right" />
               </div>
               <div class="flex items-center gap-3 pt-2">
                 <label class="flex items-center gap-2 font-bold cursor-pointer">
@@ -1043,20 +1122,17 @@
       render();
     }
 
-    function onFulfillmentChange(val, subtotal) {
-      const pickupBox = document.getElementById('co-pickup-box');
+    function onFulfillmentChoiceChange(val, subtotal) {
       const delivBox = document.getElementById('co-delivery-box');
       const delivRow = document.getElementById('checkout-delivery-row');
       const totalDisp = document.getElementById('checkout-total-display');
       const addrInput = document.getElementById('co-address');
       if (val === 'delivery') {
-        pickupBox?.classList.add('hidden');
         delivBox?.classList.remove('hidden');
         delivRow?.classList.remove('hidden');
         if (addrInput) addrInput.required = true;
         if (totalDisp) totalDisp.textContent = `₪${subtotal + Number(state.saleConfig.delivery_fee || 0)}`;
       } else {
-        pickupBox?.classList.remove('hidden');
         delivBox?.classList.add('hidden');
         delivRow?.classList.add('hidden');
         if (addrInput) addrInput.required = false;
@@ -1071,7 +1147,9 @@
 
       const name = document.getElementById('co-name')?.value.trim();
       const phone = document.getElementById('co-phone')?.value.trim();
-      const fulfillment = document.querySelector('input[name="fulfillment"]:checked')?.value || 'pickup';
+      const choice = document.querySelector('input[name="fulfillmentChoice"]:checked')?.value || 'pickup1';
+      const fulfillment = choice === 'delivery' ? 'delivery' : 'pickup';
+      const chosenPickupLoc = choice === 'pickup2' ? (state.saleConfig.pickup_location_2 || state.saleConfig.pickup_location) : state.saleConfig.pickup_location;
       const address = document.getElementById('co-address')?.value.trim() || '';
       const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'bit';
       const notes = document.getElementById('co-notes')?.value.trim() || '';
@@ -1090,7 +1168,8 @@
         p_delivery_address: address,
         p_payment_method: paymentMethod,
         p_notes: notes,
-        p_items: payloadItems
+        p_items: payloadItems,
+        p_pickup_location: fulfillment === 'pickup' ? chosenPickupLoc : ''
       });
 
       if (error) {
@@ -1231,6 +1310,7 @@
       await sb.from('sale_config').update({ [field]: val }).eq('id', 1);
       state.saleConfig[field] = val;
       showToast('ההגדרה נשמרה', 'success');
+      if (field === 'weekly_expenses') render();
     }
 
     async function toggleProductInSale(prodId, active) {
@@ -1343,14 +1423,15 @@
         sale_date: new Date().toISOString().slice(0, 10),
         title: state.saleConfig.title,
         orders_count: activeOrds.length,
-        total_revenue: rev
+        total_revenue: rev,
+        expenses: Number(state.saleConfig.weekly_expenses || 0)
       });
       await sb.from('last_week_template').delete().neq('product_id', '');
       const activeRows = state.products.filter(p => p.active_in_sale).map(p => ({ product_id: p.id, stock_limit: p.stock_limit }));
       if (activeRows.length > 0) await sb.from('last_week_template').insert(activeRows);
       await sb.from('products').update({ sold_count: 0 }).neq('id', '');
       await sb.from('orders').delete().neq('id', '');
-      await sb.from('sale_config').update({ is_open: false }).eq('id', 1);
+      await sb.from('sale_config').update({ is_open: false, weekly_expenses: 0 }).eq('id', 1);
       showToast('המכירה נשמרה בהיסטוריה ונסגרה', 'success');
       await Promise.all([fetchPublicData(), fetchAdminData()]);
     }
