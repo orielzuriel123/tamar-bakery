@@ -74,9 +74,14 @@
       salesHistory: []
     };
 
+    const ADMIN_EMAILS = ['wzwryl123@gmail.com', 'tamarzur10@gmail.com'];
+
     let ui = {
       route: window.location.hash === '#admin' ? 'admin' : 'store',
       adminAuthed: false,
+      adminEmail: null,
+      previewingCustomer: false,
+      otpEmailSentTo: '',
       adminTab: 'orders',
       orderStatusFilter: 'הכל',
       selectedCategory: 'הכל',
@@ -632,6 +637,13 @@
           </div>
         ` : ''}
 
+        ${ui.adminAuthed ? `
+          <div class="fixed top-20 left-4 z-40">
+            <button onclick="returnToAdmin()" class="px-3.5 py-2 rounded-full bg-[#3D322E] text-white text-xs font-bold shadow-lg border border-[#F2DDD0]">
+              ⚙️ חזרה למצב מנהל
+            </button>
+          </div>
+        ` : ''}
         <footer class="py-5 text-center text-xs text-[#6E615B] border-t border-[#EAE1DA] bg-white/60 mt-auto">
           <span onclick="handleFooterSecretTap()" class="select-none cursor-default">© ${esc(cfg.business_name)} • קונדיטוריה ביתית</span>
         </footer>
@@ -653,13 +665,25 @@
             <img src="${esc(cfg.logo_url)}" alt="${esc(cfg.business_name)}" class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-[#F2DDD0]" />
             <div>
               <h1 class="text-xl font-extrabold">כניסת מנהל</h1>
-              <p class="text-xs text-[#6E615B] mt-1">הזן קוד PIN לניהול המכירות וההזמנות</p>
+              <p class="text-xs text-[#6E615B] mt-1">
+                ${ui.otpEmailSentTo
+                  ? `שלחנו קוד אימות לכתובת <span class="ltr-num font-bold">${esc(ui.otpEmailSentTo)}</span>`
+                  : 'הזן כתובת אימייל מורשית לקבלת קוד אימות חד-פעמי'}
+              </p>
             </div>
-            <form onsubmit="handleAdminLogin(event)" class="space-y-3">
-              <input id="admin-pin-input" type="password" inputmode="numeric" required placeholder="קוד PIN (ברירת מחדל: 1234)" class="w-full px-4 py-3 rounded-xl border border-[#EAE1DA] text-center text-base tracking-widest focus:outline-none focus:border-[#A6958E]" />
-              <button type="submit" class="w-full py-3 rounded-xl bg-[#3D322E] text-white font-bold text-sm">כניסה לניהול</button>
-            </form>
-            <button onclick="switchToStore()" class="text-xs text-[#6E615B] underline">חזרה לתצוגת לקוח</button>
+            ${!ui.otpEmailSentTo ? `
+              <form onsubmit="sendAdminOtp(event)" class="space-y-3">
+                <input id="admin-email-input" type="email" required placeholder="name@gmail.com" class="w-full px-4 py-3 rounded-xl border border-[#EAE1DA] text-center text-sm ltr-num focus:outline-none focus:border-[#A6958E]" />
+                <button id="send-otp-btn" type="submit" class="w-full py-3 rounded-xl bg-[#3D322E] text-white font-bold text-sm">שלח קוד אימות למייל</button>
+              </form>
+            ` : `
+              <form onsubmit="verifyAdminOtp(event)" class="space-y-3">
+                <input id="admin-otp-input" type="text" inputmode="numeric" required placeholder="הזן קוד אימות מהמייל" class="w-full px-4 py-3 rounded-xl border border-[#EAE1DA] text-center text-base tracking-widest ltr-num focus:outline-none focus:border-[#A6958E]" />
+                <button id="verify-otp-btn" type="submit" class="w-full py-3 rounded-xl bg-[#3D322E] text-white font-bold text-sm">אמת והיכנס</button>
+              </form>
+              <button onclick="resetOtpFlow()" class="text-xs text-[#87756E] underline">החלף אימייל / שלח שוב</button>
+            `}
+            <button onclick="switchToStore()" class="block mx-auto text-xs text-[#6E615B] underline pt-1">חזרה לתצוגת לקוח</button>
           </div>
         </div>
       `;
@@ -898,8 +922,8 @@
                 <input type="url" value="${esc(cfg.paybox_link)}" onchange="updateSaleField('paybox_link', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] ltr-num text-right" />
               </div>
               <div>
-                <label class="block font-bold mb-1">קוד PIN למנהל</label>
-                <input type="text" value="${esc(cfg.admin_pin)}" onchange="updateSaleField('admin_pin', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] ltr-num text-right" />
+                <label class="block font-bold mb-1">אימיילים מורשים לניהול</label>
+                <div class="px-3 py-2 rounded-xl bg-[#FAF7F4] border border-[#EAE1DA] text-[#6E615B] ltr-num text-right">wzwryl123@gmail.com, tamarzur10@gmail.com</div>
               </div>
             </div>
           </section>
@@ -976,7 +1000,10 @@
                 <div class="text-[11px] text-[#F2DDD0]">מצב מנהל (מחובר ל-Supabase)</div>
               </div>
             </div>
-            <button onclick="switchToStore()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold">צפה כתצוגת לקוח</button>
+            <div class="flex gap-2">
+              <button onclick="switchToStore()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold">תצוגת לקוח</button>
+              <button onclick="handleAdminLogout()" class="px-3 py-1.5 rounded-lg bg-red-500/80 hover:bg-red-500 text-xs font-bold">התנתק</button>
+            </div>
           </div>
           <div class="max-w-4xl mx-auto px-4 flex gap-1 overflow-x-auto">
             ${tabs.map(t => `
@@ -1152,21 +1179,79 @@
       ui.footerTapTimer = setTimeout(() => { ui.footerTapCount = 0; }, 1500);
     }
 
-    async function handleAdminLogin(e) {
+    async function sendAdminOtp(e) {
       e.preventDefault();
-      const pin = document.getElementById('admin-pin-input')?.value.trim();
-      if (pin === state.saleConfig.admin_pin) {
-        ui.adminAuthed = true;
-        await fetchAdminData();
-      } else {
-        showToast('קוד PIN שגוי', 'error');
+      const email = (document.getElementById('admin-email-input')?.value || '').trim().toLowerCase();
+      if (!ADMIN_EMAILS.includes(email)) {
+        showToast('כתובת אימייל זו אינה מורשית לניהול', 'error');
+        return;
       }
+      const btn = document.getElementById('send-otp-btn');
+      if (btn) btn.disabled = true;
+      const { error } = await sb.auth.signInWithOtp({
+        email,
+        options: { shouldCreateUser: true }
+      });
+      if (error) {
+        if (btn) btn.disabled = false;
+        showToast('שגיאה בשליחת הקוד: ' + error.message, 'error');
+        return;
+      }
+      ui.otpEmailSentTo = email;
+      showToast('קוד אימות נשלח למייל שלך!', 'success');
+      render();
+    }
+
+    async function verifyAdminOtp(e) {
+      e.preventDefault();
+      const token = (document.getElementById('admin-otp-input')?.value || '').trim();
+      if (!token || !ui.otpEmailSentTo) return;
+      const btn = document.getElementById('verify-otp-btn');
+      if (btn) btn.disabled = true;
+      const { data, error } = await sb.auth.verifyOtp({
+        email: ui.otpEmailSentTo,
+        token,
+        type: 'email'
+      });
+      if (error || !data?.user) {
+        if (btn) btn.disabled = false;
+        showToast('קוד אימות שגוי או שפג תוקפו', 'error');
+        return;
+      }
+      ui.adminAuthed = true;
+      ui.adminEmail = data.user.email;
+      ui.otpEmailSentTo = '';
+      ui.route = 'admin';
+      showToast('מחובר כמנהל!', 'success');
+      await fetchAdminData();
+    }
+
+    function resetOtpFlow() {
+      ui.otpEmailSentTo = '';
+      render();
+    }
+
+    async function handleAdminLogout() {
+      await sb.auth.signOut();
+      ui.adminAuthed = false;
+      ui.adminEmail = null;
+      ui.previewingCustomer = false;
+      ui.route = 'store';
+      if (window.location.hash === '#admin') history.replaceState(null, '', '#');
+      render();
     }
 
     function switchToStore() {
+      ui.previewingCustomer = true;
       ui.route = 'store';
       if (window.location.hash === '#admin') history.replaceState(null, '', '#');
       fetchPublicData();
+    }
+
+    function returnToAdmin() {
+      ui.previewingCustomer = false;
+      ui.route = 'admin';
+      fetchAdminData();
     }
 
     function setAdminTab(tab) {
@@ -1330,8 +1415,22 @@
       await Promise.all([fetchPublicData(), fetchAdminData()]);
     }
 
-    fetchPublicData();
-    if (ui.trackingOrderId) loadTrackingOrder(ui.trackingOrderId);
+    (async () => {
+      const { data: { session } } = await sb.auth.getSession();
+      const email = (session?.user?.email || '').toLowerCase();
+      if (email && ADMIN_EMAILS.includes(email)) {
+        ui.adminAuthed = true;
+        ui.adminEmail = email;
+        if (!ui.trackingOrderId && !ui.previewingCustomer) {
+          ui.route = 'admin';
+        }
+      }
+      await fetchPublicData();
+      if (ui.adminAuthed && ui.route === 'admin') {
+        await fetchAdminData();
+      }
+      if (ui.trackingOrderId) loadTrackingOrder(ui.trackingOrderId);
+    })();
   </script>
 </body>
 </html>
