@@ -667,8 +667,8 @@
               <h1 class="text-xl font-extrabold">כניסת מנהל</h1>
               <p class="text-xs text-[#6E615B] mt-1">
                 ${ui.otpEmailSentTo
-                  ? `שלחנו קוד אימות לכתובת <span class="ltr-num font-bold">${esc(ui.otpEmailSentTo)}</span>`
-                  : 'הזן כתובת אימייל מורשית לקבלת קוד אימות חד-פעמי'}
+                  ? `שלחנו קישור כניסה ישיר (או קוד) לכתובת <span class="ltr-num font-bold">${esc(ui.otpEmailSentTo)}</span>. לחץ על הקישור במייל כדי להתחבר אוטומטית!`
+                  : 'הזן כתובת אימייל מורשית לקבלת קישור כניסה מהיר למייל'}
               </p>
             </div>
             ${!ui.otpEmailSentTo ? `
@@ -1190,7 +1190,10 @@
       if (btn) btn.disabled = true;
       const { error } = await sb.auth.signInWithOtp({
         email,
-        options: { shouldCreateUser: true }
+        options: {
+          shouldCreateUser: true,
+          emailRedirectTo: window.location.origin + window.location.pathname + '#admin'
+        }
       });
       if (error) {
         if (btn) btn.disabled = false;
@@ -1414,6 +1417,19 @@
       showToast('המכירה נשמרה בהיסטוריה ונסגרה', 'success');
       await Promise.all([fetchPublicData(), fetchAdminData()]);
     }
+
+    sb.auth.onAuthStateChange(async (event, session) => {
+      const email = (session?.user?.email || '').toLowerCase();
+      if (email && ADMIN_EMAILS.includes(email)) {
+        ui.adminAuthed = true;
+        ui.adminEmail = email;
+        ui.otpEmailSentTo = '';
+        if (!ui.trackingOrderId && !ui.previewingCustomer) {
+          ui.route = 'admin';
+          await fetchAdminData();
+        }
+      }
+    });
 
     (async () => {
       const { data: { session } } = await sb.auth.getSession();
