@@ -669,7 +669,10 @@
             </div>
             <form onsubmit="handleAdminPasswordLogin(event)" class="space-y-3">
               <input id="admin-email-input" type="email" required placeholder="name@gmail.com" class="w-full px-4 py-3 rounded-xl border border-[#EAE1DA] text-center text-sm ltr-num focus:outline-none focus:border-[#A6958E]" />
-              <input id="admin-pass-input" type="password" required placeholder="סיסמה" class="w-full px-4 py-3 rounded-xl border border-[#EAE1DA] text-center text-sm ltr-num focus:outline-none focus:border-[#A6958E]" />
+              <div class="relative">
+                <input id="admin-pass-input" type="password" required placeholder="סיסמה" class="w-full px-4 py-3 rounded-xl border border-[#EAE1DA] text-center text-sm ltr-num focus:outline-none focus:border-[#A6958E]" />
+                <button type="button" onclick="const inp=document.getElementById('admin-pass-input'); inp.type=inp.type==='password'?'text':'password';" class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[#6E615B]">👁️</button>
+              </div>
               <button id="admin-login-btn" type="submit" class="w-full py-3 rounded-xl bg-[#3D322E] text-white font-bold text-sm">התחבר לניהול</button>
             </form>
             <button onclick="switchToStore()" class="block mx-auto text-xs text-[#6E615B] underline pt-1">חזרה לתצוגת לקוח</button>
@@ -1221,7 +1224,7 @@
     async function handleAdminPasswordLogin(e) {
       e.preventDefault();
       const email = (document.getElementById('admin-email-input')?.value || '').trim().toLowerCase();
-      const password = document.getElementById('admin-pass-input')?.value || '';
+      const password = (document.getElementById('admin-pass-input')?.value || '').trim();
       if (!ADMIN_EMAILS.includes(email)) {
         showToast('כתובת אימייל זו אינה מורשית לניהול', 'error');
         return;
