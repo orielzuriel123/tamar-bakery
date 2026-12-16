@@ -665,24 +665,13 @@
             <img src="${esc(cfg.logo_url)}" alt="${esc(cfg.business_name)}" class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-[#F2DDD0]" />
             <div>
               <h1 class="text-xl font-extrabold">כניסת מנהל</h1>
-              <p class="text-xs text-[#6E615B] mt-1">
-                ${ui.otpEmailSentTo
-                  ? `שלחנו קישור כניסה ישיר (או קוד) לכתובת <span class="ltr-num font-bold">${esc(ui.otpEmailSentTo)}</span>. לחץ על הקישור במייל כדי להתחבר אוטומטית!`
-                  : 'הזן כתובת אימייל מורשית לקבלת קישור כניסה מהיר למייל'}
-              </p>
+              <p class="text-xs text-[#6E615B] mt-1">התחברות חד-פעמית לאחד משני המכשירים המורשים</p>
             </div>
-            ${!ui.otpEmailSentTo ? `
-              <form onsubmit="sendAdminOtp(event)" class="space-y-3">
-                <input id="admin-email-input" type="email" required placeholder="name@gmail.com" class="w-full px-4 py-3 rounded-xl border border-[#EAE1DA] text-center text-sm ltr-num focus:outline-none focus:border-[#A6958E]" />
-                <button id="send-otp-btn" type="submit" class="w-full py-3 rounded-xl bg-[#3D322E] text-white font-bold text-sm">שלח קוד אימות למייל</button>
-              </form>
-            ` : `
-              <form onsubmit="verifyAdminOtp(event)" class="space-y-3">
-                <input id="admin-otp-input" type="text" inputmode="numeric" required placeholder="הזן קוד אימות מהמייל" class="w-full px-4 py-3 rounded-xl border border-[#EAE1DA] text-center text-base tracking-widest ltr-num focus:outline-none focus:border-[#A6958E]" />
-                <button id="verify-otp-btn" type="submit" class="w-full py-3 rounded-xl bg-[#3D322E] text-white font-bold text-sm">אמת והיכנס</button>
-              </form>
-              <button onclick="resetOtpFlow()" class="text-xs text-[#87756E] underline">החלף אימייל / שלח שוב</button>
-            `}
+            <form onsubmit="handleAdminPasswordLogin(event)" class="space-y-3">
+              <input id="admin-email-input" type="email" required placeholder="name@gmail.com" class="w-full px-4 py-3 rounded-xl border border-[#EAE1DA] text-center text-sm ltr-num focus:outline-none focus:border-[#A6958E]" />
+              <input id="admin-pass-input" type="password" required placeholder="סיסמה" class="w-full px-4 py-3 rounded-xl border border-[#EAE1DA] text-center text-sm ltr-num focus:outline-none focus:border-[#A6958E]" />
+              <button id="admin-login-btn" type="submit" class="w-full py-3 rounded-xl bg-[#3D322E] text-white font-bold text-sm">התחבר לניהול</button>
+            </form>
             <button onclick="switchToStore()" class="block mx-auto text-xs text-[#6E615B] underline pt-1">חזרה לתצוגת לקוח</button>
           </div>
         </div>
@@ -1224,6 +1213,29 @@
       ui.adminAuthed = true;
       ui.adminEmail = data.user.email;
       ui.otpEmailSentTo = '';
+      ui.route = 'admin';
+      showToast('מחובר כמנהל!', 'success');
+      await fetchAdminData();
+    }
+
+    async function handleAdminPasswordLogin(e) {
+      e.preventDefault();
+      const email = (document.getElementById('admin-email-input')?.value || '').trim().toLowerCase();
+      const password = document.getElementById('admin-pass-input')?.value || '';
+      if (!ADMIN_EMAILS.includes(email)) {
+        showToast('כתובת אימייל זו אינה מורשית לניהול', 'error');
+        return;
+      }
+      const btn = document.getElementById('admin-login-btn');
+      if (btn) btn.disabled = true;
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error || !data?.user) {
+        if (btn) btn.disabled = false;
+        showToast('אימייל או סיסמה שגויים', 'error');
+        return;
+      }
+      ui.adminAuthed = true;
+      ui.adminEmail = data.user.email;
       ui.route = 'admin';
       showToast('מחובר כמנהל!', 'success');
       await fetchAdminData();
