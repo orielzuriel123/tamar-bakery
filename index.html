@@ -8,24 +8,33 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-cream: #FAF7F4;
-      --surface: #FFFFFF;
-      --taupe: #A6958E;
-      --taupe-dark: #87756E;
-      --blush: #F2DDD0;
-      --blush-soft: #FBF1EB;
-      --cocoa: #3D322E;
-      --cocoa-muted: #6E615B;
-      --border-soft: #EAE1DA;
+      --bg-cream: #F5F0E6;
+      --surface: #FCF9F4;
+      --taupe: #9E8B7E;
+      --taupe-dark: #7A675C;
+      --blush: #EBD8C8;
+      --blush-soft: #F7EFE7;
+      --sage: #5E6F58;
+      --sage-soft: #EBF0E8;
+      --cocoa: #3A2E28;
+      --cocoa-muted: #6C5D54;
+      --border-soft: #DFD5C8;
     }
     body {
       font-family: 'Heebo', 'Inter', system-ui, -apple-system, sans-serif;
       background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(at 15% 10%, rgba(235, 216, 200, 0.28) 0px, transparent 50%),
+        radial-gradient(at 85% 90%, rgba(94, 111, 88, 0.08) 0px, transparent 50%),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
       color: var(--cocoa);
       -webkit-tap-highlight-color: transparent;
+    }
+    .font-serif-he {
+      font-family: 'Frank Ruhl Libre', 'Cormorant Garamond', Georgia, serif;
     }
     .ltr-num {
       direction: ltr;
@@ -92,6 +101,7 @@
       adminTab: 'orders',
       orderStatusFilter: 'הכל',
       selectedCategory: 'הכל',
+      selectedKosher: 'הכל',
       cart: {},
       checkoutOpen: false,
       lastCreatedOrder: null,
@@ -361,17 +371,18 @@
     function renderCustomerHeader() {
       const cfg = state.saleConfig;
       return `
-        <header class="bg-white/95 backdrop-blur border-b border-[#EAE1DA] sticky top-0 z-30">
+        <header class="bg-[#FCF9F4]/92 backdrop-blur-md border-b border-[#DFD5C8] sticky top-0 z-30">
           <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-              <img src="${esc(cfg.logo_url)}" alt="${esc(cfg.business_name)}" class="w-12 h-12 rounded-full object-cover border-2 border-[#F2DDD0] shadow-sm" />
+              <img src="${esc(cfg.logo_url)}" alt="${esc(cfg.business_name)}" class="w-12 h-12 rounded-full object-cover border border-[#DFD5C8] ring-2 ring-[#EBD8C8]/60 shadow-sm" />
               <div>
-                <h1 class="text-xl font-extrabold tracking-tight text-[#3D322E]">${esc(cfg.business_name)}</h1>
-                <p class="text-xs text-[#6E615B]">קונדיטוריה ביתית • מכירות שבועיות מוגבלות</p>
+                <h1 class="font-serif-he text-2xl font-bold tracking-tight text-[#3A2E28] leading-none">${esc(cfg.business_name)}</h1>
+                <p class="text-[11px] text-[#6C5D54] mt-1 tracking-wide">אפייה ביתית קטנה מחומרי גלם טבעיים</p>
               </div>
             </div>
-            <button onclick="openTrackPrompt()" class="text-xs font-medium px-3 py-2 rounded-full bg-[#FBF1EB] text-[#3D322E] border border-[#EAE1DA] hover:bg-[#F2DDD0] transition">
-              מעקב הזמנה
+            <button onclick="openTrackPrompt()" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-[#F7EFE7] text-[#3A2E28] border border-[#DFD5C8] hover:bg-[#EBD8C8]/70 transition">
+              <svg class="w-3.5 h-3.5 text-[#7A675C]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+              <span>מעקב הזמנה</span>
             </button>
           </div>
         </header>
@@ -697,68 +708,101 @@
       if (state.loading) {
         return `
           ${renderCustomerHeader()}
-          <main class="flex-1 flex items-center justify-center p-8 text-sm text-[#6E615B]">טוען את התפריט השבועי...</main>
+          <main class="flex-1 flex items-center justify-center p-8 text-sm text-[#6C5D54]">טוען את התפריט השבועי...</main>
         `;
       }
       const cfg = state.saleConfig;
       const open = isSaleEffectivelyOpen();
       const activeProducts = getActiveProducts();
-      const filtered = ui.selectedCategory === 'הכל'
+      const byCategory = ui.selectedCategory === 'הכל'
         ? activeProducts
         : activeProducts.filter(p => p.category_id === ui.selectedCategory);
+      const filtered = ui.selectedKosher === 'הכל'
+        ? byCategory
+        : byCategory.filter(p => p.kosher === ui.selectedKosher);
       const cartCount = getCartCount();
       const cartSubtotal = getCartSubtotal();
 
       return `
         ${renderCustomerHeader()}
         <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 pb-28">
-          <section class="bg-white rounded-2xl p-4 sm:p-5 border border-[#EAE1DA] shadow-sm mb-5">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <div class="flex flex-wrap items-center gap-2 mb-2">
-                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${open ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-stone-100 text-stone-600 border border-stone-200'}">
-                    <span class="w-2 h-2 rounded-full ${open ? 'bg-emerald-500' : 'bg-stone-400'}"></span>
+          <section class="bg-[#FCF9F4] rounded-2xl p-5 sm:p-6 border border-[#DFD5C8] shadow-[0_2px_14px_rgba(58,46,40,0.04)] mb-6">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div class="space-y-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold ${open ? 'bg-[#EBF0E8] text-[#45563F] border border-[#CFD9CA]' : 'bg-[#EFE9DF] text-[#6C5D54] border border-[#DFD5C8]'}">
+                    <span class="w-2 h-2 rounded-full ${open ? 'bg-[#5E6F58]' : 'bg-[#9E8B7E]'}"></span>
                     ${open ? 'המכירה פתוחה להזמנות' : 'המכירה סגורה כרגע'}
                   </div>
                   ${open && getClosingBadgeText() ? `
-                    <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#FBF1EB] text-[#87756E] border border-[#F2DDD0]">
-                      ⏳ ${esc(getClosingBadgeText())}
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-[#F7EFE7] text-[#7A675C] border border-[#DFD5C8]">
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+                      <span>${esc(getClosingBadgeText())}</span>
                     </div>
                   ` : ''}
                 </div>
-                <h2 class="text-xl font-extrabold text-[#3D322E]">${esc(cfg.title)}</h2>
+                <h2 class="font-serif-he text-2xl sm:text-3xl font-bold text-[#3A2E28] tracking-tight">${esc(cfg.title)}</h2>
+                <div class="flex items-center gap-2 text-[#9E8B7E] pt-0.5">
+                  <span class="h-px w-8 bg-[#DFD5C8]"></span>
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21c-4-4-6-7.5-6-11a6 6 0 1112 0c0 3.5-2 7-6 11z"/></svg>
+                  <span class="text-[11px] text-[#6C5D54]">נאפה טרי בהזמנה אישית לסוף השבוע</span>
+                </div>
               </div>
-              <div class="text-xs text-[#6E615B] bg-[#FAF7F4] px-3 py-2 rounded-xl border border-[#EAE1DA] space-y-1">
-                <div>📍 <strong>איסוף${(cfg.pickup_location_2 || '').trim() ? ' 1' : ''}:</strong> ${esc(cfg.pickup_location)} • ${esc(cfg.pickup_hours)}</div>
-                ${(cfg.pickup_location_2 || '').trim() ? `<div>📍 <strong>איסוף 2:</strong> ${esc(cfg.pickup_location_2)} • ${esc(cfg.pickup_hours_2 || cfg.pickup_hours)}</div>` : ''}
-                ${cfg.delivery_enabled ? `<div>🚗 <strong>משלוח זמין</strong> (<span class="ltr-num">₪${cfg.delivery_fee}</span>)</div>` : ''}
+
+              <div class="text-xs text-[#6C5D54] bg-[#F5F0E6]/85 px-3.5 py-2.5 rounded-xl border border-[#DFD5C8] space-y-1.5 w-full sm:w-auto">
+                <div class="flex items-center gap-2">
+                  <svg class="w-3.5 h-3.5 text-[#5E6F58] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="3"/></svg>
+                  <span><strong class="text-[#3A2E28]">איסוף${(cfg.pickup_location_2 || '').trim() ? ' 1' : ''}:</strong> ${esc(cfg.pickup_location)} • ${esc(cfg.pickup_hours)}</span>
+                </div>
+                ${(cfg.pickup_location_2 || '').trim() ? `
+                  <div class="flex items-center gap-2">
+                    <svg class="w-3.5 h-3.5 text-[#5E6F58] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="3"/></svg>
+                    <span><strong class="text-[#3A2E28]">איסוף 2:</strong> ${esc(cfg.pickup_location_2)} • ${esc(cfg.pickup_hours_2 || cfg.pickup_hours)}</span>
+                  </div>
+                ` : ''}
+                ${cfg.delivery_enabled ? `
+                  <div class="flex items-center gap-2">
+                    <svg class="w-3.5 h-3.5 text-[#7A675C] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h11v-7H3v7zm11 0h4l3 3v3h-7v-6zm-9 6a2 2 0 100-4 2 2 0 000 4zm11 0a2 2 0 100-4 2 2 0 000 4z"/></svg>
+                    <span><strong class="text-[#3A2E28]">משלוח זמין</strong> (<span class="ltr-num">₪${cfg.delivery_fee}</span>${cfg.free_delivery_above > 0 ? ` • חינם מעל <span class="ltr-num">₪${cfg.free_delivery_above}</span>` : ''})</span>
+                  </div>
+                ` : ''}
               </div>
             </div>
           </section>
 
           ${!open ? `
-            <section class="bg-white rounded-2xl p-8 text-center border border-[#EAE1DA] shadow-sm space-y-4">
-              <div class="text-4xl">🍪</div>
+            <section class="bg-[#FCF9F4] rounded-2xl p-8 text-center border border-[#DFD5C8] shadow-sm space-y-4">
+              <div class="w-14 h-14 mx-auto rounded-full bg-[#F7EFE7] border border-[#DFD5C8] flex items-center justify-center text-[#7A675C]">
+                <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
               <div>
-                <h3 class="text-lg font-bold mb-2">המכירה השבועית אינה פעילה כרגע</h3>
-                <p class="text-sm text-[#6E615B] max-w-md mx-auto">${esc(cfg.closed_message)}</p>
+                <h3 class="font-serif-he text-xl font-bold mb-2 text-[#3A2E28]">המכירה השבועית אינה פעילה כרגע</h3>
+                <p class="text-sm text-[#6C5D54] max-w-md mx-auto leading-relaxed">${esc(cfg.closed_message)}</p>
               </div>
               ${(cfg.whatsapp_group_url || '').trim() ? `
-                <a href="${esc(cfg.whatsapp_group_url)}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow transition">
-                  <span>💬 הצטרפו לקבוצת העדכונים למכירה הבאה</span>
+                <a href="${esc(cfg.whatsapp_group_url)}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#5E6F58] hover:bg-[#4D5C48] text-white text-sm font-bold shadow-sm transition">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                  <span>הצטרפו לקבוצת העדכונים למכירה הבאה</span>
                 </a>
               ` : ''}
             </section>
           ` : `
-            <div class="flex gap-2 overflow-x-auto pb-2 mb-4">
-              <button onclick="selectCategory('הכל')" class="px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition ${ui.selectedCategory === 'הכל' ? 'bg-[#3D322E] text-white' : 'bg-white text-[#3D322E] border border-[#EAE1DA]'}">הכל</button>
-              ${state.categories.map(cat => `
-                <button onclick="selectCategory('${esc(cat.id)}')" class="px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition ${ui.selectedCategory === cat.id ? 'bg-[#3D322E] text-white' : 'bg-white text-[#3D322E] border border-[#EAE1DA]'}">${esc(cat.name)}</button>
-              `).join('')}
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-3 border-b border-[#DFD5C8]">
+              <div class="flex gap-2 overflow-x-auto pb-1">
+                <button onclick="selectCategory('הכל')" class="px-4 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${ui.selectedCategory === 'הכל' ? 'bg-[#3A2E28] text-[#F5F0E6] shadow-sm' : 'bg-[#FCF9F4] text-[#3A2E28] border border-[#DFD5C8] hover:bg-[#F7EFE7]'}">הכל</button>
+                ${state.categories.map(cat => `
+                  <button onclick="selectCategory('${esc(cat.id)}')" class="px-4 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${ui.selectedCategory === cat.id ? 'bg-[#3A2E28] text-[#F5F0E6] shadow-sm' : 'bg-[#FCF9F4] text-[#3A2E28] border border-[#DFD5C8] hover:bg-[#F7EFE7]'}">${esc(cat.name)}</button>
+                `).join('')}
+              </div>
+              <div class="flex items-center gap-1 bg-[#FCF9F4] p-1 rounded-xl border border-[#DFD5C8]">
+                ${['הכל', 'חלבי', 'פרווה'].map(k => `
+                  <button onclick="selectKosher('${k}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${ui.selectedKosher === k ? 'bg-[#5E6F58] text-white' : 'text-[#6C5D54] hover:text-[#3A2E28]'}">${k}</button>
+                `).join('')}
+              </div>
             </div>
 
             ${filtered.length === 0 ? `
-              <div class="bg-white rounded-2xl p-8 text-center border border-[#EAE1DA] text-sm text-[#6E615B]">אין מוצרים בקטגוריה זו השבוע.</div>
+              <div class="bg-[#FCF9F4] rounded-2xl p-8 text-center border border-[#DFD5C8] text-sm text-[#6C5D54]">אין מוצרים התואמים לסינון זה השבוע.</div>
             ` : `
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 ${filtered.map(prod => {
@@ -766,36 +810,38 @@
                   const soldOut = rem <= 0;
                   const inCart = ui.cart[prod.id] || 0;
                   return `
-                    <article class="bg-white rounded-2xl overflow-hidden border border-[#EAE1DA] shadow-sm flex flex-col ${soldOut ? 'opacity-75' : ''}">
-                      <div onclick="openQuickView('${esc(prod.id)}')" class="relative aspect-[4/3] bg-[#FAF7F4] overflow-hidden cursor-pointer group">
-                        <img src="${esc(prod.image_url)}" alt="${esc(prod.name)}" class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300 ${soldOut ? 'grayscale-[40%]' : ''}" />
-                        <div class="absolute top-3 right-3 flex flex-wrap gap-1.5">
-                          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm ${soldOut ? 'bg-stone-800 text-white' : 'bg-white/95 text-emerald-700'}">
-                            ${soldOut ? 'אזל מהמלאי' : 'במלאי'}
-                          </span>
-                          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#FBF1EB]/95 text-[#3D322E] shadow-sm">${esc(prod.kosher)}</span>
-                          ${(prod.badge || '').trim() ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#3D322E] text-[#F2DDD0] shadow-sm">★ ${esc(prod.badge)}</span>` : ''}
+                    <article class="bg-[#FCF9F4] rounded-2xl overflow-hidden border border-[#DFD5C8] shadow-[0_2px_10px_rgba(58,46,40,0.03)] flex flex-col ${soldOut ? 'opacity-75' : ''}">
+                      <div onclick="openQuickView('${esc(prod.id)}')" class="p-2 pb-0 cursor-pointer group">
+                        <div class="relative aspect-[4/3] bg-[#EFE9DF] rounded-xl overflow-hidden border border-[#E6DDD0]">
+                          <img src="${esc(prod.image_url)}" alt="${esc(prod.name)}" class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300 ${soldOut ? 'grayscale-[40%]' : ''}" />
+                          <div class="absolute top-2.5 right-2.5 flex flex-wrap gap-1.5">
+                            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold shadow-sm border ${soldOut ? 'bg-[#3A2E28] text-[#F5F0E6] border-[#3A2E28]' : 'bg-[#EBF0E8]/95 text-[#45563F] border-[#CFD9CA]'}">
+                              ${soldOut ? 'אזל מהמלאי' : 'במלאי'}
+                            </span>
+                            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#FCF9F4]/95 text-[#5C4D44] border border-[#DFD5C8] shadow-sm">${esc(prod.kosher)}</span>
+                            ${(prod.badge || '').trim() ? `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#3A2E28] text-[#F5F0E6] shadow-sm">${esc(prod.badge)}</span>` : ''}
+                          </div>
                         </div>
                       </div>
                       <div class="p-4 flex-1 flex flex-col justify-between gap-3">
                         <div>
-                          <div class="flex items-start justify-between gap-2 mb-1">
-                            <h3 class="font-bold text-base leading-snug">${esc(prod.name)}</h3>
-                            <span class="font-extrabold text-base text-[#87756E] whitespace-nowrap ltr-num">₪${prod.price}</span>
+                          <div class="flex items-start justify-between gap-2 mb-1.5">
+                            <h3 onclick="openQuickView('${esc(prod.id)}')" class="font-serif-he font-bold text-lg leading-snug text-[#3A2E28] cursor-pointer hover:text-[#7A675C] transition">${esc(prod.name)}</h3>
+                            <span class="font-bold text-base text-[#7A675C] whitespace-nowrap ltr-num">₪${prod.price}</span>
                           </div>
-                          <p class="text-xs text-[#6E615B] leading-relaxed">${esc(prod.description)}</p>
+                          <p class="text-xs text-[#6C5D54] leading-relaxed">${esc(prod.description)}</p>
                         </div>
                         <div>
                           ${soldOut ? `
-                            <button disabled class="w-full py-2.5 rounded-xl bg-stone-100 text-stone-400 font-bold text-xs cursor-not-allowed">אזל מהמלאי</button>
+                            <button disabled class="w-full py-2.5 rounded-xl bg-[#EFE9DF] text-[#9E8B7E] font-bold text-xs cursor-not-allowed border border-[#DFD5C8]">אזל מהמלאי</button>
                           ` : inCart > 0 ? `
-                            <div class="flex items-center justify-between bg-[#FBF1EB] rounded-xl p-1.5 border border-[#F2DDD0]">
-                              <button onclick="updateCart('${prod.id}', -1)" class="w-9 h-9 rounded-lg bg-white text-[#3D322E] font-bold shadow-sm">-</button>
-                              <span class="text-sm font-extrabold">${inCart} בסל</span>
-                              <button onclick="updateCart('${prod.id}', 1)" class="w-9 h-9 rounded-lg bg-[#A6958E] text-white font-bold shadow-sm">+</button>
+                            <div class="flex items-center justify-between bg-[#F7EFE7] rounded-xl p-1.5 border border-[#DFD5C8]">
+                              <button onclick="updateCart('${prod.id}', -1)" class="w-9 h-9 rounded-lg bg-[#FCF9F4] text-[#3A2E28] font-bold border border-[#DFD5C8]">-</button>
+                              <span class="text-sm font-bold text-[#3A2E28]">${inCart} בסל</span>
+                              <button onclick="updateCart('${prod.id}', 1)" class="w-9 h-9 rounded-lg bg-[#5E6F58] text-white font-bold shadow-sm">+</button>
                             </div>
                           ` : `
-                            <button onclick="updateCart('${prod.id}', 1)" class="w-full py-2.5 rounded-xl bg-[#A6958E] hover:bg-[#87756E] text-white font-bold text-xs transition shadow-sm">הוסף להזמנה</button>
+                            <button onclick="updateCart('${prod.id}', 1)" class="w-full py-2.5 rounded-xl bg-[#9E8B7E] hover:bg-[#7A675C] text-white font-bold text-xs transition shadow-sm">הוסף להזמנה</button>
                           `}
                         </div>
                       </div>
@@ -809,9 +855,9 @@
 
         ${cartCount > 0 && open ? `
           <div class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-md z-40">
-            <button onclick="openCheckout()" class="w-full bg-[#3D322E] text-white rounded-2xl px-5 py-3.5 shadow-xl flex items-center justify-between hover:opacity-95 transition">
+            <button onclick="openCheckout()" class="w-full bg-[#3A2E28] text-[#F5F0E6] rounded-2xl px-5 py-3.5 shadow-xl border border-[#6C5D54]/40 flex items-center justify-between hover:opacity-95 transition">
               <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-full bg-[#F2DDD0] text-[#3D322E] text-xs font-extrabold flex items-center justify-center">${cartCount}</span>
+                <span class="w-7 h-7 rounded-lg bg-[#EBD8C8] text-[#3A2E28] text-xs font-extrabold flex items-center justify-center">${cartCount}</span>
                 <span class="font-bold text-sm">המשך לביצוע הזמנה</span>
               </div>
               <span class="font-extrabold text-base ltr-num">₪${cartSubtotal}</span>
@@ -821,13 +867,13 @@
 
         ${ui.adminAuthed ? `
           <div class="fixed top-20 left-4 z-40">
-            <button onclick="returnToAdmin()" class="px-3.5 py-2 rounded-full bg-[#3D322E] text-white text-xs font-bold shadow-lg border border-[#F2DDD0]">
-              ⚙️ חזרה למצב מנהל
+            <button onclick="returnToAdmin()" class="px-3.5 py-2 rounded-xl bg-[#3A2E28] text-[#F5F0E6] text-xs font-bold shadow-lg border border-[#DFD5C8]">
+              חזרה למצב מנהל
             </button>
           </div>
         ` : ''}
-        <footer class="py-5 text-center text-xs text-[#6E615B] border-t border-[#EAE1DA] bg-white/60 mt-auto">
-          <span>© ${esc(cfg.business_name)} • קונדיטוריה ביתית</span>
+        <footer class="py-5 text-center text-xs text-[#6C5D54] border-t border-[#DFD5C8] bg-[#FCF9F4]/70 mt-auto">
+          <span class="font-serif-he text-sm text-[#3A2E28]">${esc(cfg.business_name)}</span> • <span>קונדיטוריה ביתית</span>
         </footer>
 
         ${renderQuickViewModal()}
@@ -1303,6 +1349,11 @@
     // ==============================
     function selectCategory(catId) {
       ui.selectedCategory = catId;
+      render();
+    }
+
+    function selectKosher(k) {
+      ui.selectedKosher = k;
       render();
     }
 
