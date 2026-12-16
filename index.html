@@ -77,7 +77,7 @@
     const ADMIN_EMAILS = ['wzwryl123@gmail.com', 'tamarzur10@gmail.com'];
 
     let ui = {
-      route: window.location.hash === '#admin' ? 'admin' : 'store',
+      route: (window.location.hash === '#admin' || new URLSearchParams(window.location.search).has('admin')) ? 'admin' : 'store',
       adminAuthed: false,
       adminEmail: null,
       previewingCustomer: false,
@@ -92,8 +92,6 @@
       trackingOrderData: null,
       editingProductId: null,
       productModalOpen: false,
-      footerTapCount: 0,
-      footerTapTimer: null
     };
 
     function esc(str) {
@@ -212,14 +210,6 @@
         ui.route = 'store';
       }
       render();
-    });
-
-    window.addEventListener('keydown', (e) => {
-      if ((e.altKey && e.key.toLowerCase() === 'a') || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a')) {
-        e.preventDefault();
-        ui.route = ui.route === 'admin' ? 'store' : 'admin';
-        render();
-      }
     });
 
     function renderCustomerHeader() {
@@ -645,7 +635,7 @@
           </div>
         ` : ''}
         <footer class="py-5 text-center text-xs text-[#6E615B] border-t border-[#EAE1DA] bg-white/60 mt-auto">
-          <span onclick="handleFooterSecretTap()" class="select-none cursor-default">© ${esc(cfg.business_name)} • קונדיטוריה ביתית</span>
+          <span>© ${esc(cfg.business_name)} • קונדיטוריה ביתית</span>
         </footer>
 
         ${renderCheckoutModal()}
@@ -1157,18 +1147,6 @@
       ui.trackingOrderId = null;
       ui.trackingOrderData = null;
       render();
-    }
-
-    function handleFooterSecretTap() {
-      ui.footerTapCount += 1;
-      clearTimeout(ui.footerTapTimer);
-      if (ui.footerTapCount >= 5) {
-        ui.footerTapCount = 0;
-        ui.route = 'admin';
-        render();
-        return;
-      }
-      ui.footerTapTimer = setTimeout(() => { ui.footerTapCount = 0; }, 1500);
     }
 
     async function sendAdminOtp(e) {
