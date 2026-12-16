@@ -81,7 +81,6 @@
       adminAuthed: false,
       adminEmail: null,
       previewingCustomer: false,
-      otpEmailSentTo: '',
       adminTab: 'orders',
       orderStatusFilter: 'הכל',
       selectedCategory: 'הכל',
@@ -1149,56 +1148,6 @@
       render();
     }
 
-    async function sendAdminOtp(e) {
-      e.preventDefault();
-      const email = (document.getElementById('admin-email-input')?.value || '').trim().toLowerCase();
-      if (!ADMIN_EMAILS.includes(email)) {
-        showToast('כתובת אימייל זו אינה מורשית לניהול', 'error');
-        return;
-      }
-      const btn = document.getElementById('send-otp-btn');
-      if (btn) btn.disabled = true;
-      const { error } = await sb.auth.signInWithOtp({
-        email,
-        options: {
-          shouldCreateUser: true,
-          emailRedirectTo: window.location.origin + window.location.pathname + '#admin'
-        }
-      });
-      if (error) {
-        if (btn) btn.disabled = false;
-        showToast('שגיאה בשליחת הקוד: ' + error.message, 'error');
-        return;
-      }
-      ui.otpEmailSentTo = email;
-      showToast('קוד אימות נשלח למייל שלך!', 'success');
-      render();
-    }
-
-    async function verifyAdminOtp(e) {
-      e.preventDefault();
-      const token = (document.getElementById('admin-otp-input')?.value || '').trim();
-      if (!token || !ui.otpEmailSentTo) return;
-      const btn = document.getElementById('verify-otp-btn');
-      if (btn) btn.disabled = true;
-      const { data, error } = await sb.auth.verifyOtp({
-        email: ui.otpEmailSentTo,
-        token,
-        type: 'email'
-      });
-      if (error || !data?.user) {
-        if (btn) btn.disabled = false;
-        showToast('קוד אימות שגוי או שפג תוקפו', 'error');
-        return;
-      }
-      ui.adminAuthed = true;
-      ui.adminEmail = data.user.email;
-      ui.otpEmailSentTo = '';
-      ui.route = 'admin';
-      showToast('מחובר כמנהל!', 'success');
-      await fetchAdminData();
-    }
-
     async function handleAdminPasswordLogin(e) {
       e.preventDefault();
       const email = (document.getElementById('admin-email-input')?.value || '').trim().toLowerCase();
@@ -1220,11 +1169,6 @@
       ui.route = 'admin';
       showToast('מחובר כמנהל!', 'success');
       await fetchAdminData();
-    }
-
-    function resetOtpFlow() {
-      ui.otpEmailSentTo = '';
-      render();
     }
 
     async function handleAdminLogout() {
@@ -1416,7 +1360,6 @@
       if (email && ADMIN_EMAILS.includes(email)) {
         ui.adminAuthed = true;
         ui.adminEmail = email;
-        ui.otpEmailSentTo = '';
         if (!ui.trackingOrderId && !ui.previewingCustomer) {
           ui.route = 'admin';
           await fetchAdminData();
