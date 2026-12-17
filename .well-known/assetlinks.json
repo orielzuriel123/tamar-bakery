@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.orielzuriel123.twa",
+      "sha256_cert_fingerprints": [
+        "72:FB:E4:A2:85:BA:49:19:8C:DB:66:45:AC:7F:19:11:AC:37:5C:3A:38:F5:6F:47:7E:13:A2:0D:88:B2:64:5C"
+      ]
+    }
+  }
+]
