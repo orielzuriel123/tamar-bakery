@@ -130,6 +130,15 @@
       0% { background-position: -200% 0; }
       100% { background-position: 200% 0; }
     }
+    @keyframes cartPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.045); }
+      65% { transform: scale(0.985); }
+      100% { transform: scale(1); }
+    }
+    .cart-pop {
+      animation: cartPop 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
     .modal-backdrop {
       animation: fadeIn 0.2s ease-out;
@@ -269,6 +278,7 @@
       selectedPayment: 'bit',
       lastCreatedOrder: null,
       paymentStepDone: false,
+      cartBump: false,
       trackingOrderId: window.location.hash.startsWith('#track=') ? window.location.hash.replace('#track=', '').trim() : null,
       trackingOrderData: null,
       trackingLoading: false,
@@ -553,7 +563,7 @@
       `;
     }
 
-    // Live countdown ticker without re-rendering the entire page
+    // Live countdown ticker updating individual tiles without re-rendering the page
     setInterval(() => {
       const badge = document.getElementById('live-closing-badge');
       if (!badge) return;
@@ -564,8 +574,15 @@
         }
         return;
       }
-      const textEl = document.getElementById('live-closing-text');
-      if (textEl) textEl.textContent = parts.label;
+      const pad = n => String(n).padStart(2, '0');
+      const dEl = document.getElementById('cd-days');
+      const hEl = document.getElementById('cd-hours');
+      const mEl = document.getElementById('cd-mins');
+      const sEl = document.getElementById('cd-secs');
+      if (dEl) dEl.textContent = pad(parts.days);
+      if (hEl) hEl.textContent = pad(parts.hrs);
+      if (mEl) mEl.textContent = pad(parts.mins);
+      if (sEl) sEl.textContent = pad(parts.secs);
     }, 1000);
 
     // =========================================================================
@@ -996,22 +1013,44 @@
               </div>
 
               ${waitingForPayment ? `
-                <div class="space-y-2.5">
-                  ${order.paymentMethod === 'bit' && cfg.bit_link ? `
-                    <a href="${esc(cfg.bit_link)}" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 w-full h-12 rounded-2xl bg-[#00A8C8] hover:bg-[#0095B2] text-white font-bold text-sm shadow-sm transition">
-                      <span>1. מעבר לתשלום ב-Bit</span>
-                      <span class="ltr-num">(${fmtMoney(order.total)})</span>
-                    </a>
-                  ` : `
-                    <a href="${esc(cfg.paybox_link)}" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 w-full h-12 rounded-2xl bg-[#1D6EB8] hover:bg-[#175B99] text-white font-bold text-sm shadow-sm transition">
-                      <span>1. מעבר לתשלום ב-PayBox</span>
-                      <span class="ltr-num">(${fmtMoney(order.total)})</span>
-                    </a>
-                  `}
-                  <button onclick="confirmOnlinePaymentDone()" class="w-full h-12 rounded-2xl bg-[#4E624A] hover:bg-[#3F513C] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition">
-                    ${ICONS.check}
-                    <span>2. שילמתי ב-${payLabel} — שלח אישור</span>
-                  </button>
+                <div class="space-y-3">
+                  <!-- Step 1 Card -->
+                  <div class="p-3.5 rounded-2xl bg-[#F4F9FB] border border-[#CBE4ED] space-y-2">
+                    <div class="flex items-center gap-2 text-xs font-bold text-[#241C17]">
+                      <span class="w-5 h-5 rounded-full bg-[#00A8C8] text-white text-[10px] flex items-center justify-center shrink-0">1</span>
+                      <span>שלב ראשון — בצעו את התשלום באפליקציית ${payLabel}</span>
+                    </div>
+                    ${order.paymentMethod === 'bit' && cfg.bit_link ? `
+                      <a href="${esc(cfg.bit_link)}" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 w-full h-12 rounded-xl bg-[#00A8C8] hover:bg-[#0095B2] text-white font-bold text-sm shadow-sm transition">
+                        <span>מעבר לתשלום ב-Bit</span>
+                        <span class="ltr-num">(${fmtMoney(order.total)})</span>
+                      </a>
+                    ` : `
+                      <a href="${esc(cfg.paybox_link)}" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 w-full h-12 rounded-xl bg-[#1D6EB8] hover:bg-[#175B99] text-white font-bold text-sm shadow-sm transition">
+                        <span>מעבר לתשלום ב-PayBox</span>
+                        <span class="ltr-num">(${fmtMoney(order.total)})</span>
+                      </a>
+                    `}
+                  </div>
+
+                  <!-- Clear Visual Divider -->
+                  <div class="flex items-center gap-2 text-[11px] font-semibold text-[#8A5A1A]">
+                    <span class="h-px flex-1 bg-[#EEDAB6]"></span>
+                    <span>לאחר שסיימתם לשלם — אל תשכחו לאשר כאן</span>
+                    <span class="h-px flex-1 bg-[#EEDAB6]"></span>
+                  </div>
+
+                  <!-- Step 2 Card -->
+                  <div class="p-3.5 rounded-2xl bg-[#ECF1EA] border border-[#C6D8C2] space-y-2">
+                    <div class="flex items-center gap-2 text-xs font-bold text-[#241C17]">
+                      <span class="w-5 h-5 rounded-full bg-[#4E624A] text-white text-[10px] flex items-center justify-center shrink-0">2</span>
+                      <span>שלב שני — אישור ושליחת ההזמנה לתמר</span>
+                    </div>
+                    <button onclick="confirmOnlinePaymentDone()" class="w-full h-12 rounded-xl bg-[#4E624A] hover:bg-[#3F513C] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition">
+                      ${ICONS.check}
+                      <span>שילמתי ב-${payLabel} — שלח אישור</span>
+                    </button>
+                  </div>
                 </div>
               ` : `
                 <div class="p-3.5 rounded-2xl bg-[#ECF1EA] border border-[#C9D7C5] text-xs text-center font-semibold text-[#384B34]">
@@ -1101,6 +1140,24 @@
                     <span class="text-sm font-bold text-[#241C17]">סה״כ לתשלום</span>
                     <span id="checkout-total-display" class="font-serif-he text-2xl font-bold text-[#241C17] ltr-num">${fmtMoney(displayTotal)}</span>
                   </div>
+                </div>
+
+                <!-- 3-Step Visual Indicator -->
+                <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-[#FAF5EE] border border-[#E5DCD0] text-[11px] font-bold">
+                  <span class="inline-flex items-center gap-1.5 text-[#241C17]">
+                    <span class="w-5 h-5 rounded-full bg-[#241C17] text-[#F7F3EC] text-[10px] flex items-center justify-center tabular-nums">1</span>
+                    <span>פרטים</span>
+                  </span>
+                  <span class="h-px flex-1 bg-[#DFD3C3]"></span>
+                  <span class="inline-flex items-center gap-1.5 text-[#66584F]">
+                    <span class="w-5 h-5 rounded-full bg-[#EFE3D5] text-[#241C17] text-[10px] flex items-center justify-center tabular-nums">2</span>
+                    <span>קבלה</span>
+                  </span>
+                  <span class="h-px flex-1 bg-[#DFD3C3]"></span>
+                  <span class="inline-flex items-center gap-1.5 text-[#66584F]">
+                    <span class="w-5 h-5 rounded-full bg-[#EFE3D5] text-[#241C17] text-[10px] flex items-center justify-center tabular-nums">3</span>
+                    <span>תשלום</span>
+                  </span>
                 </div>
 
                 <!-- Checkout Form -->
@@ -1271,13 +1328,35 @@
                   <span>${open ? 'המכירה פתוחה להזמנות' : 'המכירה סגורה כרגע'}</span>
                 </div>
 
-                ${open && closing ? `
-                  <div id="live-closing-badge" class="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 px-3 py-1.5 rounded-2xl text-xs font-semibold border ${closing.urgent ? 'bg-[#FDF4E7] text-[#8A5A1A] border-[#EEDAB6]' : 'bg-[#FAF5EE] text-[#66584F] border-[#E5DCD0]'}">
-                    <span class="inline-flex items-center gap-1.5">${ICONS.clock}<span id="live-closing-text" class="tabular-nums font-bold">${esc(closing.label)}</span></span>
-                    <span class="opacity-40 hidden sm:inline">•</span>
-                    <span class="text-[11px] opacity-90">סגירה: <bdi>${esc(closing.closesAtLabel)}</bdi></span>
-                  </div>
-                ` : ''}
+                ${open && closing ? (() => {
+                  const pad = n => String(n).padStart(2, '0');
+                  const boxCls = closing.urgent
+                    ? 'bg-[#FDF4E7] border-[#E6CDA0] text-[#7D5015]'
+                    : 'bg-[#FAF5EE] border-[#E2D6C7] text-[#241C17]';
+                  const tile = (id, val, lbl) => `
+                    <div class="min-w-[44px] sm:min-w-[48px] px-1.5 py-1.5 rounded-xl border ${boxCls} shadow-[0_1px_2px_rgba(36,28,23,0.04)] text-center leading-none">
+                      <div id="${id}" class="font-serif-he text-[17px] sm:text-lg font-bold tabular-nums ltr-num">${pad(val)}</div>
+                      <div class="text-[9px] font-semibold text-[#66584F] mt-1 tracking-wide">${lbl}</div>
+                    </div>
+                  `;
+                  return `
+                    <div id="live-closing-badge" class="flex flex-col sm:items-end gap-1.5">
+                      <div class="flex items-center gap-1.5" dir="ltr">
+                        ${tile('cd-days', closing.days, 'ימים')}
+                        <span class="text-[#8C6B53]/60 font-bold text-xs">:</span>
+                        ${tile('cd-hours', closing.hrs, 'שעות')}
+                        <span class="text-[#8C6B53]/60 font-bold text-xs">:</span>
+                        ${tile('cd-mins', closing.mins, 'דקות')}
+                        <span class="text-[#8C6B53]/60 font-bold text-xs">:</span>
+                        ${tile('cd-secs', closing.secs, 'שניות')}
+                      </div>
+                      <div class="inline-flex items-center gap-1.5 text-[11px] text-[#66584F]">
+                        <span class="text-[#8C6B53]">${ICONS.clock}</span>
+                        <span>נסגרת ב-<bdi class="font-semibold text-[#241C17]">${esc(closing.closesAtLabel)}</bdi></span>
+                      </div>
+                    </div>
+                  `;
+                })() : ''}
               </div>
 
               <div class="max-w-2xl space-y-2.5">
@@ -1289,13 +1368,16 @@
               </div>
 
               <!-- Structured Info Grid -->
-              <div class="grid grid-cols-1 ${hasSecondPickup && cfg.delivery_enabled ? 'sm:grid-cols-3' : (hasSecondPickup || cfg.delivery_enabled ? 'sm:grid-cols-2' : '')} gap-3 pt-5 border-t border-[#EFE9E1]">
+              <div class="grid grid-cols-1 ${hasSecondPickup && cfg.delivery_enabled ? 'sm:grid-cols-3' : (hasSecondPickup || cfg.delivery_enabled ? 'sm:grid-cols-2' : '')} gap-3.5 pt-5 border-t border-[#EFE9E1]">
                 ${(cfg.pickup_location || '').trim() ? `
-                  <div class="bg-[#FAF5EE]/90 rounded-2xl p-3.5 border border-[#E5DCD0]/80 space-y-2.5">
-                    <div class="flex items-start gap-2.5 min-w-0">
-                      <span class="text-[#4E624A] mt-0.5 shrink-0">${ICONS.pin}</span>
-                      <div class="min-w-0">
-                        <div class="text-xs font-bold text-[#241C17]">איסוף${hasSecondPickup ? ' 1' : ''} • ${esc(cfg.pickup_location)}</div>
+                  <div class="bg-[#FAF5EE]/90 rounded-2xl p-4 border border-[#E5DCD0]/90 flex flex-col justify-between gap-3 shadow-[0_1px_4px_rgba(36,28,23,0.03)]">
+                    <div class="flex items-start gap-3 min-w-0">
+                      <span class="w-9 h-9 rounded-xl bg-[#ECF1EA] border border-[#CFDACA] text-[#4E624A] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="2.75"/></svg>
+                      </span>
+                      <div class="min-w-0 pt-0.5">
+                        <div class="text-[10px] font-bold text-[#4E624A] tracking-wide">נקודת איסוף${hasSecondPickup ? ' 1' : ''}</div>
+                        <div class="text-xs font-bold text-[#241C17] mt-0.5 leading-snug">${esc(cfg.pickup_location)}</div>
                         <div class="text-[11px] text-[#66584F] mt-0.5">${esc(cfg.pickup_hours)}</div>
                       </div>
                     </div>
@@ -1304,11 +1386,14 @@
                 ` : ''}
 
                 ${hasSecondPickup ? `
-                  <div class="bg-[#FAF5EE]/90 rounded-2xl p-3.5 border border-[#E5DCD0]/80 space-y-2.5">
-                    <div class="flex items-start gap-2.5 min-w-0">
-                      <span class="text-[#4E624A] mt-0.5 shrink-0">${ICONS.pin}</span>
-                      <div class="min-w-0">
-                        <div class="text-xs font-bold text-[#241C17]">איסוף 2 • ${esc(cfg.pickup_location_2)}</div>
+                  <div class="bg-[#FAF5EE]/90 rounded-2xl p-4 border border-[#E5DCD0]/90 flex flex-col justify-between gap-3 shadow-[0_1px_4px_rgba(36,28,23,0.03)]">
+                    <div class="flex items-start gap-3 min-w-0">
+                      <span class="w-9 h-9 rounded-xl bg-[#ECF1EA] border border-[#CFDACA] text-[#4E624A] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="2.75"/></svg>
+                      </span>
+                      <div class="min-w-0 pt-0.5">
+                        <div class="text-[10px] font-bold text-[#4E624A] tracking-wide">נקודת איסוף 2</div>
+                        <div class="text-xs font-bold text-[#241C17] mt-0.5 leading-snug">${esc(cfg.pickup_location_2)}</div>
                         <div class="text-[11px] text-[#66584F] mt-0.5">${esc(cfg.pickup_hours_2 || cfg.pickup_hours)}</div>
                       </div>
                     </div>
@@ -1317,11 +1402,14 @@
                 ` : ''}
 
                 ${cfg.delivery_enabled ? `
-                  <div class="bg-[#FAF5EE]/90 rounded-2xl p-3.5 border border-[#E5DCD0]/80 flex items-start gap-2.5">
-                    <span class="text-[#8C6B53] mt-0.5 shrink-0">${ICONS.truck}</span>
-                    <div>
-                      <div class="text-xs font-bold text-[#241C17]">משלוח באזור הגולן בלבד (<span class="ltr-num">${fmtMoney(cfg.delivery_fee)}</span>)</div>
-                      <div class="text-[11px] text-[#66584F] mt-0.5">
+                  <div class="bg-[#FAF5EE]/90 rounded-2xl p-4 border border-[#E5DCD0]/90 flex items-start gap-3 shadow-[0_1px_4px_rgba(36,28,23,0.03)]">
+                    <span class="w-9 h-9 rounded-xl bg-[#EFE3D5]/75 border border-[#DFD1C0] text-[#8C6B53] flex items-center justify-center shrink-0">
+                      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h11v-7H3v7zm11 0h4l3 3v3h-7v-6zm-9 6a2 2 0 100-4 2 2 0 000 4zm11 0a2 2 0 100-4 2 2 0 000 4z"/></svg>
+                    </span>
+                    <div class="pt-0.5">
+                      <div class="text-[10px] font-bold text-[#8C6B53] tracking-wide">משלוח באזור הגולן בלבד</div>
+                      <div class="text-xs font-bold text-[#241C17] mt-0.5">עלות משלוח: <span class="ltr-num">${fmtMoney(cfg.delivery_fee)}</span></div>
+                      <div class="text-[11px] text-[#66584F] mt-0.5 leading-relaxed">
                         ${Number(cfg.free_delivery_above || 0) > 0 ? `חינם מעל <span class="ltr-num">${fmtMoney(cfg.free_delivery_above)}</span>` : ''}
                         ${Number(cfg.free_delivery_above || 0) > 0 && Number(cfg.min_delivery_total || 0) > 0 ? ' • ' : ''}
                         ${Number(cfg.min_delivery_total || 0) > 0 ? `מינימום <span class="ltr-num">${fmtMoney(cfg.min_delivery_total)}</span>` : (Number(cfg.free_delivery_above || 0) <= 0 ? 'משלוחים רק ליישובי הגולן' : '')}
@@ -1351,8 +1439,8 @@
               ` : ''}
             </section>
           ` : `
-            <!-- Refined Filter Toolbar -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <!-- Sticky Frosted Filter Toolbar -->
+            <div class="sticky top-[70px] z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 bg-[#F7F3EC]/85 backdrop-blur-md border-b border-[#E5DCD0]/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5 -mx-1 px-1">
                 <button onclick="selectCategory('הכל')" class="px-4 h-9 rounded-full text-xs font-bold whitespace-nowrap transition shrink-0 ${ui.selectedCategory === 'הכל' ? 'bg-[#241C17] text-[#F7F3EC] shadow-sm' : 'bg-[#FFFDF9] text-[#241C17] border border-[#E5DCD0] hover:bg-[#FAF5EE]'}">הכל</button>
                 ${state.categories.map(cat => `
@@ -1387,6 +1475,12 @@
                         <img src="${esc(prod.image_url)}" alt="${esc(prod.name)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.04] transition duration-500 ease-out ${soldOut ? 'grayscale-[45%]' : ''}" />
                         <div class="absolute inset-0 bg-gradient-to-t from-[#241C17]/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none"></div>
 
+                        ${soldOut ? `
+                          <div class="absolute inset-0 bg-[#241C17]/25 backdrop-blur-[1px] flex items-center justify-center pointer-events-none">
+                            <span class="w-full py-2 text-center bg-[#241C17]/78 backdrop-blur-md text-[#F7F3EC] text-xs font-bold tracking-widest border-y border-[#F7F3EC]/20 shadow-sm">אזל השבוע</span>
+                          </div>
+                        ` : ''}
+
                         <div class="absolute top-3 right-3 flex flex-wrap gap-1.5">
                           <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shadow-sm backdrop-blur-sm border ${soldOut ? 'bg-[#241C17]/90 text-[#F7F3EC] border-[#241C17]' : 'bg-[#ECF1EA]/95 text-[#384B34] border-[#C9D7C5]'}">
                             ${soldOut ? 'אזל מהמלאי' : 'במלאי'}
@@ -1420,7 +1514,7 @@
                               <button onclick="updateCart('${esc(prod.id)}', 1)" aria-label="הוסף יחידה" class="w-9 h-9 rounded-xl bg-[#4E624A] hover:bg-[#3F513C] text-white flex items-center justify-center shadow-sm transition">${ICONS.plus}</button>
                             </div>
                           ` : `
-                            <button onclick="updateCart('${esc(prod.id)}', 1)" class="w-full h-11 rounded-2xl bg-[#241C17] hover:bg-[#3A2E27] text-[#F7F3EC] font-bold text-xs tracking-wide flex items-center justify-center gap-1.5 shadow-sm transition active:scale-[0.98]">
+                            <button onclick="updateCart('${esc(prod.id)}', 1)" class="w-full h-10 rounded-xl bg-[#FAF5EE] hover:bg-[#241C17] text-[#241C17] hover:text-[#F7F3EC] border border-[#DFD3C3] hover:border-[#241C17] font-bold text-xs tracking-wide flex items-center justify-center gap-1.5 transition duration-200 active:scale-[0.98]">
                               <span>${ICONS.plus}</span>
                               <span>הוסף להזמנה</span>
                             </button>
@@ -1435,24 +1529,42 @@
           `}
         </main>
 
-        <!-- Floating Cart Pill -->
-        ${cartCount > 0 && open ? `
+        <!-- Floating Cart Pill with Pop Animation & Free-Delivery Progress -->
+        ${cartCount > 0 && open ? (() => {
+          const freeAbove = Number(cfg.free_delivery_above || 0);
+          const showFreeBar = Boolean(cfg.delivery_enabled) && freeAbove > 0;
+          const freePct = showFreeBar ? Math.min(100, Math.round((cartSubtotal / freeAbove) * 100)) : 0;
+          const remFree = showFreeBar ? Math.max(0, freeAbove - cartSubtotal) : 0;
+          const popCls = ui.cartBump ? 'cart-pop' : '';
+          return `
           <div class="fixed bottom-5 left-1/2 -translate-x-1/2 w-[92%] max-w-md z-40">
-            <button onclick="openCheckout()" class="w-full h-14 bg-[#241C17] hover:bg-[#332821] text-[#F7F3EC] rounded-2xl px-4 shadow-float border border-[#5A493D]/40 flex items-center justify-between transition active:scale-[0.985]">
-              <div class="flex items-center gap-3">
-                <span class="w-8 h-8 rounded-xl bg-[#EFE3D5] text-[#241C17] text-xs font-extrabold flex items-center justify-center tabular-nums">${cartCount}</span>
-                <div class="text-right leading-tight">
-                  <div class="font-bold text-sm">המשך לסיום הזמנה</div>
-                  <div class="text-[11px] text-[#D8CDBE]">איסוף או משלוח לבחירה</div>
+            <button id="floating-cart-btn" onclick="openCheckout()" class="${popCls} w-full bg-[#241C17] hover:bg-[#332821] text-[#F7F3EC] rounded-2xl px-4 pt-3 pb-2.5 shadow-float border border-[#5A493D]/40 overflow-hidden transition active:scale-[0.985]">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-xl bg-[#EFE3D5] text-[#241C17] text-xs font-extrabold flex items-center justify-center tabular-nums shrink-0">${cartCount}</span>
+                  <div class="text-right leading-tight">
+                    <div class="font-bold text-sm">המשך לסיום הזמנה</div>
+                    <div class="text-[11px] text-[#D8CDBE]">
+                      ${showFreeBar
+                        ? (remFree > 0 ? `עוד <span class="ltr-num font-semibold text-[#EFE3D5]">${fmtMoney(remFree)}</span> למשלוח חינם` : 'זכאי למשלוח חינם בגולן!')
+                        : 'איסוף או משלוח לבחירה'}
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="font-serif-he font-bold text-xl ltr-num">${fmtMoney(cartSubtotal)}</span>
+                  <span class="opacity-70">${ICONS.arrowLeft}</span>
                 </div>
               </div>
-              <div class="flex items-center gap-2">
-                <span class="font-serif-he font-bold text-xl ltr-num">${fmtMoney(cartSubtotal)}</span>
-                <span class="opacity-70">${ICONS.arrowLeft}</span>
-              </div>
+              ${showFreeBar ? `
+                <div class="mt-2.5 h-1 w-full rounded-full bg-white/15 overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-500 ${remFree === 0 ? 'bg-[#86B07E]' : 'bg-[#EFE3D5]'}" style="width:${freePct}%"></div>
+                </div>
+              ` : ''}
             </button>
           </div>
-        ` : ''}
+          `;
+        })() : ''}
 
         ${ui.adminAuthed ? `
           <div class="sticky bottom-0 z-30 bg-[#241C17]/95 backdrop-blur-md text-[#F7F3EC] border-t border-[#5A493D]/40 px-4 py-2.5 flex items-center justify-between gap-3">
@@ -2132,10 +2244,16 @@
       }
       if (next <= 0) delete ui.cart[productId];
       else ui.cart[productId] = next;
+      if (delta > 0) {
+        ui.cartBump = true;
+      }
       if (curr === 0 && next === 1) {
         showToast(`${prod.name} נוסף לסל`, 'success');
       }
       render();
+      if (ui.cartBump) {
+        setTimeout(() => { ui.cartBump = false; }, 420);
+      }
     }
 
     function openCheckout() {
