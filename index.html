@@ -2690,6 +2690,28 @@
     }
 
     // =========================================================================
+    // ADMIN-ONLY PWA REGISTRATION (customers never see an install prompt)
+    function enableAdminPwaIfNeeded() {
+      const isAdminEntry = window.location.hash === '#admin' || new URLSearchParams(window.location.search).has('admin');
+      if (!isAdminEntry) return;
+      if (!document.querySelector('link[rel="manifest"]')) {
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = './manifest-admin.json';
+        document.head.appendChild(link);
+      }
+      if (!document.querySelector('link[rel="apple-touch-icon"]')) {
+        const apple = document.createElement('link');
+        apple.rel = 'apple-touch-icon';
+        apple.href = './icon-192.png';
+        document.head.appendChild(apple);
+      }
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      }
+    }
+    enableAdminPwaIfNeeded();
+
     // AUTH & INIT
     // =========================================================================
     sb.auth.onAuthStateChange(async (event, session) => {
