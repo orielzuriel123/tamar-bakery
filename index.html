@@ -268,6 +268,7 @@
       selectedFulfillment: 'pickup1',
       selectedPayment: 'bit',
       lastCreatedOrder: null,
+      paymentStepDone: false,
       trackingOrderId: window.location.hash.startsWith('#track=') ? window.location.hash.replace('#track=', '').trim() : null,
       trackingOrderData: null,
       trackingLoading: false,
@@ -375,6 +376,28 @@
       } catch (e) {}
     }
 
+    function getMyOrderIds() {
+      try {
+        const list = JSON.parse(localStorage.getItem('tamar_my_orders') || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveMyOrderId(orderId, title) {
+      if (!orderId) return;
+      try {
+        const list = getMyOrderIds().filter(x => x && x.id !== orderId);
+        list.unshift({ id: orderId, title: title || '', savedAt: Date.now() });
+        localStorage.setItem('tamar_my_orders', JSON.stringify(list.slice(0, 8)));
+      } catch (e) {}
+    }
+
+    function buildOrderTrackLink(orderId) {
+      return `${window.location.origin}${window.location.pathname}#track=${encodeURIComponent(orderId)}`;
+    }
+
     function copyTextToClipboard(text, msg = 'הועתק ללוח') {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => showToast(msg, 'success')).catch(() => fallbackCopy(text, msg));
@@ -448,7 +471,8 @@
       const pickupInfo = order.fulfillment === 'pickup'
         ? `\nאיסוף מ: ${pk.location}\nשעות איסוף: ${pk.hours}${pk.mapsUrl ? `\nניווט: ${pk.mapsUrl}` : ''}`
         : `\nההזמנה תצא למשלוח לכתובת: ${order.delivery_address}`;
-      const msg = `היי ${order.customer_name}! 🌸\nההזמנה שלך מ-${cfg.business_name} (מס' ${order.id}) מוכנה!\n\nמה בהזמנה:\n${itemsText}${pickupInfo}\n\nנתראה!`;
+      const trackLink = buildOrderTrackLink(order.id);
+      const msg = `היי ${order.customer_name}! 🌸\nההזמנה שלך מ-${cfg.business_name} (מס' ${order.id}) מוכנה!\n\nמה בהזמנה:\n${itemsText}${pickupInfo}\n\nלצפייה בפרטי ההזמנה: ${trackLink}\n\nנתראה!`;
       return `https://wa.me/${formatPhoneForWa(order.customer_phone)}?text=${encodeURIComponent(msg)}`;
     }
 
@@ -581,20 +605,20 @@
       return `
         <header class="bg-[#FFFDF9]/88 backdrop-blur-xl border-b border-[#E5DCD0]/80 sticky top-0 z-30">
           <div class="max-w-4xl mx-auto px-4 sm:px-6 h-[70px] flex items-center justify-between gap-3">
-            <a href="#" onclick="event.preventDefault(); window.scrollTo({top:0, behavior:'smooth'});" class="flex items-center gap-3 group min-w-0">
+            <a href="#" onclick="event.preventDefault(); window.scrollTo({top:0, behavior:'smooth'});" class="flex items-center gap-2.5 group min-w-0">
               <div class="relative shrink-0">
-                <img src="${esc(cfg.logo_url)}" alt="${esc(cfg.business_name)}" class="w-11 h-11 rounded-full object-cover border border-[#E5DCD0] ring-2 ring-[#EFE3D5]/70 shadow-sm group-hover:scale-[1.03] transition" />
+                <img src="${esc(cfg.logo_url)}" alt="${esc(cfg.business_name)}" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border border-[#E5DCD0] ring-2 ring-[#EFE3D5]/70 shadow-sm group-hover:scale-[1.03] transition" />
               </div>
               <div class="min-w-0">
-                <div class="font-editorial text-[26px] font-semibold tracking-tight text-[#241C17] leading-none truncate">${esc(cfg.business_name)}</div>
-                <div class="text-[11px] text-[#66584F] tracking-wide mt-0.5 truncate">קונדיטוריה ביתית • אפייה שבועית</div>
+                <div class="font-editorial text-[24px] sm:text-[26px] font-semibold tracking-tight text-[#241C17] leading-none">${esc(cfg.business_name)}</div>
+                <div class="text-[11px] text-[#66584F] tracking-wide mt-0.5 whitespace-nowrap">קונדיטוריה ביתית</div>
               </div>
             </a>
 
             <div class="flex items-center gap-2 shrink-0">
-              <button onclick="openTrackPrompt()" aria-label="מעקב הזמנה" class="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full bg-[#FAF5EE] hover:bg-[#EFE3D5] text-[#241C17] border border-[#E5DCD0] text-xs font-semibold transition">
+              <button onclick="openTrackPrompt()" aria-label="מעקב הזמנה" class="inline-flex items-center gap-1.5 h-9 sm:h-10 px-3 sm:px-3.5 rounded-full bg-[#FAF5EE] hover:bg-[#EFE3D5] text-[#241C17] border border-[#E5DCD0] text-xs font-semibold transition whitespace-nowrap">
                 <span class="text-[#8C6B53]">${ICONS.receipt}</span>
-                <span>מעקב הזמנה</span>
+                <span>${getMyOrderIds().length > 0 ? 'ההזמנות שלי' : 'מעקב הזמנה'}</span>
               </button>
               ${cartCount > 0 && isSaleEffectivelyOpen() ? `
                 <button onclick="openCheckout()" aria-label="פתיחת סל ההזמנה" class="hidden sm:inline-flex items-center gap-2 h-10 px-4 rounded-full bg-[#241C17] hover:bg-[#3A2E27] text-[#F7F3EC] text-xs font-bold shadow-sm transition">
@@ -716,19 +740,40 @@
 
     function renderTrackInputModal() {
       if (ui.trackingOrderId !== '__PROMPT__') return '';
+      const myOrders = getMyOrderIds();
       return `
         <div class="modal-backdrop fixed inset-0 bg-[#1B1410]/50 backdrop-blur-[3px] z-50 flex items-center justify-center p-4" onclick="if(event.target===this)closeTracking()">
-          <div class="modal-panel bg-[#FFFDF9] rounded-3xl max-w-sm w-full p-6 shadow-float border border-[#E5DCD0] space-y-4">
+          <div class="modal-panel bg-[#FFFDF9] rounded-3xl max-w-sm w-full p-6 shadow-float border border-[#E5DCD0] space-y-5">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <h3 class="font-serif-he text-xl font-bold text-[#241C17]">מעקב הזמנה</h3>
-                <p class="text-xs text-[#66584F] mt-0.5">הזינו את מספר ההזמנה שקיבלתם בסיום הרכישה</p>
+                <h3 class="font-serif-he text-xl font-bold text-[#241C17]">${myOrders.length > 0 ? 'ההזמנות שלי' : 'מעקב הזמנה'}</h3>
+                <p class="text-xs text-[#66584F] mt-0.5">${myOrders.length > 0 ? 'לחיצה אחת לצפייה בסטטוס העדכני' : 'חפשו לפי מספר טלפון או מספר הזמנה'}</p>
               </div>
               <button onclick="closeTracking()" aria-label="סגור" class="w-8 h-8 rounded-full bg-[#FAF5EE] hover:bg-[#EFE3D5] text-[#66584F] flex items-center justify-center transition">${ICONS.x}</button>
             </div>
+
+            ${myOrders.length > 0 ? `
+              <div class="space-y-2">
+                ${myOrders.slice(0, 4).map(o => `
+                  <button onclick="loadTrackingOrder('${esc(o.id)}')" class="w-full p-3 rounded-2xl bg-[#FAF5EE] hover:bg-[#EFE3D5]/70 border border-[#E5DCD0] flex items-center justify-between transition text-right">
+                    <div>
+                      <div class="text-xs font-bold text-[#241C17] ltr-num">${esc(o.id)}</div>
+                      ${o.title ? `<div class="text-[11px] text-[#66584F]">${esc(o.title)}</div>` : ''}
+                    </div>
+                    <span class="text-xs font-bold text-[#8C6B53] flex items-center gap-1">צפייה ${ICONS.arrowLeft}</span>
+                  </button>
+                `).join('')}
+              </div>
+              <div class="flex items-center gap-2 text-[11px] text-[#9A8B7E]">
+                <span class="h-px flex-1 bg-[#E5DCD0]"></span>
+                <span>או חיפוש לפי טלפון / מספר הזמנה</span>
+                <span class="h-px flex-1 bg-[#E5DCD0]"></span>
+              </div>
+            ` : ''}
+
             <form onsubmit="event.preventDefault(); searchTrackingOrder();" class="space-y-3">
               <div class="relative">
-                <input id="track-search-input" type="text" required placeholder="TM-101" class="w-full h-12 px-4 rounded-2xl bg-[#FAF5EE] border border-[#E5DCD0] text-sm font-semibold ltr-num text-center tracking-wider focus:bg-white focus:border-[#8C6B53] focus:outline-none transition" />
+                <input id="track-search-input" type="text" required placeholder="050-1234567 או TM-101" class="w-full h-12 px-4 rounded-2xl bg-[#FAF5EE] border border-[#E5DCD0] text-sm font-semibold ltr-num text-center focus:bg-white focus:border-[#8C6B53] focus:outline-none transition" />
               </div>
               <button type="submit" class="w-full h-11 rounded-2xl bg-[#241C17] hover:bg-[#3A2E27] text-[#F7F3EC] text-sm font-bold flex items-center justify-center gap-2 transition">
                 <span>${ICONS.search}</span>
@@ -878,14 +923,23 @@
       if (ui.lastCreatedOrder) {
         const order = ui.lastCreatedOrder;
         const payLabel = order.paymentMethod === 'bit' ? 'Bit' : order.paymentMethod === 'paybox' ? 'PayBox' : 'מזומן';
+        const isOnlinePay = (order.paymentMethod === 'bit' && cfg.bit_link) || (order.paymentMethod === 'paybox' && cfg.paybox_link);
+        const waitingForPayment = isOnlinePay && !ui.paymentStepDone;
         return `
           <div class="modal-backdrop fixed inset-0 bg-[#1B1410]/55 backdrop-blur-[3px] z-50 flex items-center justify-center p-4">
             <div class="modal-panel bg-[#FFFDF9] rounded-[28px] max-w-md w-full p-6 shadow-float border border-[#E5DCD0] max-h-[92vh] overflow-y-auto space-y-5">
               <div class="text-center space-y-2 pt-1">
-                <div class="w-14 h-14 rounded-full bg-[#ECF1EA] text-[#4E624A] border border-[#C9D7C5] flex items-center justify-center mx-auto">
-                  <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <div class="w-14 h-14 rounded-full flex items-center justify-center mx-auto border ${waitingForPayment ? 'bg-[#FDF4E7] text-[#8A5A1A] border-[#EEDAB6]' : 'bg-[#ECF1EA] text-[#4E624A] border-[#C9D7C5]'}">
+                  ${waitingForPayment
+                    ? `<svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>`
+                    : `<svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`}
                 </div>
-                <h2 class="font-serif-he text-2xl font-bold text-[#241C17]">ההזמנה התקבלה ושוריינה</h2>
+                <h2 class="font-serif-he text-2xl font-bold text-[#241C17]">
+                  ${waitingForPayment ? 'שלב אחרון — השלמת תשלום' : 'ההזמנה התקבלה ונשלחה!'}
+                </h2>
+                <p class="text-xs text-[#66584F]">
+                  ${waitingForPayment ? `שריינו עבורך את ההזמנה. לאחר התשלום ב-${payLabel} לחצו על "שילמתי".` : 'שמרנו את ההזמנה במכשיר שלך לצפייה מהירה בכל רגע.'}
+                </p>
                 <button onclick="copyTextToClipboard('${esc(order.id)}', 'מספר ההזמנה הועתק')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF5EE] border border-[#E5DCD0] text-xs font-bold text-[#241C17] hover:bg-[#EFE3D5]/70 transition">
                   <span class="text-[#66584F]">מספר הזמנה:</span>
                   <span class="ltr-num">${esc(order.id)}</span>
@@ -912,19 +966,27 @@
                 </div>
               </div>
 
-              ${order.paymentMethod === 'bit' && cfg.bit_link ? `
-                <a href="${esc(cfg.bit_link)}" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 w-full h-12 rounded-2xl bg-[#00A8C8] hover:bg-[#0095B2] text-white font-bold text-sm shadow-sm transition">
-                  <span>מעבר לתשלום ב-Bit</span>
-                  <span class="ltr-num">(${fmtMoney(order.total)})</span>
-                </a>
-              ` : order.paymentMethod === 'paybox' && cfg.paybox_link ? `
-                <a href="${esc(cfg.paybox_link)}" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 w-full h-12 rounded-2xl bg-[#1D6EB8] hover:bg-[#175B99] text-white font-bold text-sm shadow-sm transition">
-                  <span>מעבר לתשלום ב-PayBox</span>
-                  <span class="ltr-num">(${fmtMoney(order.total)})</span>
-                </a>
+              ${waitingForPayment ? `
+                <div class="space-y-2.5">
+                  ${order.paymentMethod === 'bit' && cfg.bit_link ? `
+                    <a href="${esc(cfg.bit_link)}" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 w-full h-12 rounded-2xl bg-[#00A8C8] hover:bg-[#0095B2] text-white font-bold text-sm shadow-sm transition">
+                      <span>1. מעבר לתשלום ב-Bit</span>
+                      <span class="ltr-num">(${fmtMoney(order.total)})</span>
+                    </a>
+                  ` : `
+                    <a href="${esc(cfg.paybox_link)}" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 w-full h-12 rounded-2xl bg-[#1D6EB8] hover:bg-[#175B99] text-white font-bold text-sm shadow-sm transition">
+                      <span>1. מעבר לתשלום ב-PayBox</span>
+                      <span class="ltr-num">(${fmtMoney(order.total)})</span>
+                    </a>
+                  `}
+                  <button onclick="confirmOnlinePaymentDone()" class="w-full h-12 rounded-2xl bg-[#4E624A] hover:bg-[#3F513C] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition">
+                    ${ICONS.check}
+                    <span>2. שילמתי ב-${payLabel} — שלח אישור</span>
+                  </button>
+                </div>
               ` : `
-                <div class="p-3.5 rounded-2xl bg-[#FAF5EE] border border-[#E5DCD0] text-xs text-center font-medium text-[#66584F]">
-                  ${order.paymentMethod === 'cash' ? 'בחרתם בתשלום במזומן בעת קבלת ההזמנה.' : 'קישור התשלום יישלח אליכם ישירות בווטסאפ.'}
+                <div class="p-3.5 rounded-2xl bg-[#ECF1EA] border border-[#C9D7C5] text-xs text-center font-semibold text-[#384B34]">
+                  ${order.paymentMethod === 'cash' ? 'התשלום במזומן יתבצע בעת קבלת ההזמנה.' : `תודה! אישור התשלום ב-${payLabel} נקלט וייבדק לפני ההכנה.`}
                 </div>
               `}
 
@@ -1364,11 +1426,9 @@
         ` : ''}
 
         ${ui.adminAuthed ? `
-          <div class="fixed bottom-5 right-4 z-40">
-            <button onclick="returnToAdmin()" class="inline-flex items-center gap-1.5 px-4 h-10 rounded-full bg-[#241C17] text-[#F7F3EC] text-xs font-bold shadow-float border border-[#5A493D]/40">
-              <span>${ICONS.shield}</span>
-              <span>חזרה לניהול</span>
-            </button>
+          <div class="sticky bottom-0 z-30 bg-[#241C17]/95 backdrop-blur-md text-[#F7F3EC] border-t border-[#5A493D]/40 px-4 py-2.5 flex items-center justify-between gap-3">
+            <span class="text-xs text-[#D8CDBE] flex items-center gap-1.5">${ICONS.shield}<span>אתה צופה בתצוגת לקוח</span></span>
+            <button onclick="returnToAdmin()" class="px-4 h-8 rounded-full bg-[#EFE3D5] hover:bg-white text-[#241C17] text-xs font-bold transition shrink-0">חזרה לניהול</button>
           </div>
         ` : ''}
 
@@ -1688,29 +1748,33 @@
                 const sold = Math.max(0, Number(p.sold_count || 0));
                 const soldPct = limit > 0 ? Math.min(100, Math.round((sold / limit) * 100)) : 0;
                 return `
-                  <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl border transition ${p.active_in_sale ? 'bg-[#FAF5EE] border-[#E5DCD0]' : 'bg-[#FFFDF9] border-[#EFE9E1] opacity-65'}">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl border transition ${p.active_in_sale ? 'bg-[#FAF5EE] border-[#E5DCD0]' : 'bg-[#FFFDF9] border-[#EFE9E1] opacity-65'}">
                     <div class="flex items-center gap-3 min-w-0 flex-1">
                       <input type="checkbox" ${p.active_in_sale ? 'checked' : ''} onchange="toggleProductInSale('${esc(p.id)}', this.checked)" class="w-5 h-5 accent-[#4E624A] shrink-0" />
-                      <img src="${esc(p.image_url)}" alt="" class="w-12 h-12 rounded-xl object-cover border border-[#E5DCD0] shrink-0" />
-                      <div class="min-w-0 flex-1">
-                        <div class="text-sm font-bold text-[#241C17] truncate">${esc(p.name)}</div>
-                        <div class="text-[11px] text-[#66584F] flex flex-wrap gap-x-2">
-                          <span class="ltr-num">${fmtMoney(p.price)}</span>
-                          <span>• נמכרו: <strong class="text-[#241C17]">${sold}</strong></span>
-                          <span>• נותר: <strong class="${rem === 0 ? 'text-[#8B2E2E]' : 'text-[#4E624A]'}">${rem}</strong></span>
+                      <img src="${esc(p.image_url)}" alt="" class="w-14 h-14 rounded-xl object-cover border border-[#E5DCD0] shrink-0" />
+                      <div class="min-w-0 flex-1 space-y-1">
+                        <div class="text-sm font-bold text-[#241C17] leading-snug">${esc(p.name)}</div>
+                        <div class="text-[11px] text-[#66584F] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <span class="ltr-num font-bold text-[#8C6B53]">${fmtMoney(p.price)}</span>
+                          <span>•</span>
+                          <span>נמכרו: <strong class="text-[#241C17]">${sold}</strong></span>
+                          <span>•</span>
+                          <span>נותר: <strong class="${rem === 0 ? 'text-[#8B2E2E]' : 'text-[#4E624A]'}">${rem}</strong></span>
                         </div>
                         ${p.active_in_sale && limit > 0 ? `
-                          <div class="w-full max-w-[180px] h-1.5 rounded-full bg-[#E5DCD0] overflow-hidden mt-1.5">
+                          <div class="w-full max-w-[200px] h-1.5 rounded-full bg-[#E5DCD0] overflow-hidden">
                             <div class="h-full rounded-full ${rem === 0 ? 'bg-[#8B2E2E]' : 'bg-[#4E624A]'}" style="width:${soldPct}%"></div>
                           </div>
                         ` : ''}
                       </div>
                     </div>
-                    <div class="flex items-center gap-1.5 text-xs shrink-0">
-                      <span class="text-[#66584F] font-semibold ml-1">יעד:</span>
-                      <button type="button" onclick="updateProductStock('${esc(p.id)}', ${Math.max(0, limit - 1)})" class="w-8 h-8 rounded-lg bg-[#FFFDF9] border border-[#E5DCD0] flex items-center justify-center">${ICONS.minus}</button>
-                      <input type="number" min="0" value="${limit}" onchange="updateProductStock('${esc(p.id)}', Number(this.value))" class="w-14 h-8 rounded-lg bg-[#FFFDF9] border border-[#E5DCD0] text-center font-bold ltr-num" />
-                      <button type="button" onclick="updateProductStock('${esc(p.id)}', ${limit + 1})" class="w-8 h-8 rounded-lg bg-[#FFFDF9] border border-[#E5DCD0] flex items-center justify-center">${ICONS.plus}</button>
+                    <div class="flex items-center justify-between sm:justify-end gap-2 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-[#E5DCD0]/80 text-xs shrink-0">
+                      <span class="text-[#66584F] font-semibold whitespace-nowrap">כמות יעד:</span>
+                      <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="updateProductStock('${esc(p.id)}', ${Math.max(0, limit - 1)})" aria-label="הפחת מלאי" class="w-9 h-9 rounded-xl bg-[#FFFDF9] hover:bg-[#EFE3D5]/70 border border-[#E5DCD0] flex items-center justify-center transition">${ICONS.minus}</button>
+                        <input type="number" min="0" value="${limit}" onchange="updateProductStock('${esc(p.id)}', Number(this.value))" class="w-14 h-9 rounded-xl bg-[#FFFDF9] border border-[#E5DCD0] text-center font-bold ltr-num" />
+                        <button type="button" onclick="updateProductStock('${esc(p.id)}', ${limit + 1})" aria-label="הוסף מלאי" class="w-9 h-9 rounded-xl bg-[#FFFDF9] hover:bg-[#EFE3D5]/70 border border-[#E5DCD0] flex items-center justify-center transition">${ICONS.plus}</button>
+                      </div>
                     </div>
                   </div>
                 `;
@@ -1966,7 +2030,7 @@
               <img src="${esc(cfg.logo_url)}" alt="" class="w-9 h-9 rounded-full object-cover border border-[#EFE3D5]/50 shrink-0" />
               <div class="min-w-0">
                 <div class="font-editorial text-lg font-semibold leading-none truncate">ניהול ${esc(cfg.business_name)}</div>
-                <div class="text-[11px] text-[#D8CDBE] truncate mt-0.5">${esc(ui.adminEmail || 'מחובר כמנהל')}</div>
+                <div class="text-[11px] text-[#D8CDBE] truncate mt-0.5 ltr-num">${esc(ui.adminEmail || 'מחובר כמנהל')}</div>
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -2047,6 +2111,7 @@
 
     function openCheckout() {
       ui.lastCreatedOrder = null;
+      ui.paymentStepDone = false;
       ui.selectedFulfillment = 'pickup1';
       ui.checkoutOpen = true;
       render();
@@ -2055,6 +2120,13 @@
     function closeCheckout() {
       ui.checkoutOpen = false;
       ui.lastCreatedOrder = null;
+      ui.paymentStepDone = false;
+      render();
+    }
+
+    function confirmOnlinePaymentDone() {
+      ui.paymentStepDone = true;
+      showToast('תודה! ההזמנה אושרה ונשלחה לבדיקה', 'success');
       render();
     }
 
@@ -2133,6 +2205,8 @@
       }
 
       ui.cart = {};
+      ui.paymentStepDone = false;
+      if (data?.id) saveMyOrderId(data.id, state.saleConfig.title);
       ui.lastCreatedOrder = {
         ...data,
         fulfillment,
@@ -2140,7 +2214,8 @@
         paymentMethod
       };
       await fetchPublicData();
-      showToast('ההזמנה נשלחה בהצלחה!', 'success');
+      const needsPayClick = (paymentMethod === 'bit' && state.saleConfig.bit_link) || (paymentMethod === 'paybox' && state.saleConfig.paybox_link);
+      showToast(needsPayClick ? 'ההזמנה שמורה — המשיכו לתשלום' : 'ההזמנה התקבלה ונשלחה!', needsPayClick ? 'info' : 'success');
       render();
     }
 
@@ -2151,13 +2226,30 @@
       setTimeout(() => document.getElementById('track-search-input')?.focus(), 80);
     }
 
-    async function loadTrackingOrder(oid) {
-      ui.trackingOrderId = oid;
+    async function loadTrackingOrder(query) {
+      const q = String(query || '').trim();
+      ui.trackingOrderId = q;
       ui.trackingOrderData = null;
       ui.trackingLoading = true;
       render();
-      const { data } = await sb.from('orders').select('*').ilike('id', oid).maybeSingle();
-      ui.trackingOrderData = data || null;
+      let found = null;
+      if (q.toUpperCase().startsWith('TM-')) {
+        const { data } = await sb.from('orders').select('*').ilike('id', q).maybeSingle();
+        found = data || null;
+      } else {
+        const digits = q.replace(/\D/g, '');
+        if (digits.length >= 9) {
+          const tail = digits.slice(-7);
+          const { data } = await sb.from('orders').select('*').ilike('customer_phone', `%${tail}%`).order('created_at', { ascending: false }).limit(1);
+          found = (data && data[0]) || null;
+        }
+        if (!found) {
+          const { data } = await sb.from('orders').select('*').ilike('id', q).maybeSingle();
+          found = data || null;
+        }
+      }
+      if (found?.id) saveMyOrderId(found.id, state.saleConfig.title);
+      ui.trackingOrderData = found;
       ui.trackingLoading = false;
       render();
     }
