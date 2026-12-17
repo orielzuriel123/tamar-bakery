@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tamar Admin — ניהול קונדיטוריה</title>
+  <meta name="theme-color" content="#241C17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tamar Admin" />
+  <link rel="manifest" href="./manifest-admin.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #F7F3EC;
+      color: #241C17;
+      font-family: system-ui, -apple-system, 'Heebo', sans-serif;
+      text-align: center;
+      padding: 24px;
+    }
+    .card {
+      background: #FFFDF9;
+      border: 1px solid #E5DCD0;
+      border-radius: 28px;
+      padding: 36px 28px;
+      max-width: 340px;
+      width: 100%;
+      box-shadow: 0 10px 30px -10px rgba(36, 28, 23, 0.12);
+    }
+    img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #241C17;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 22px; margin: 0 0 6px; }
+    p { font-size: 13px; color: #66584F; margin: 0 0 20px; }
+    a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 46px;
+      border-radius: 16px;
+      background: #241C17;
+      color: #F7F3EC;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img src="./icon-192.png" alt="Tamar Admin" />
+    <h1>Tamar Admin</h1>
+    <p>מעביר אותך למערכת הניהול...</p>
+    <a href="./?admin=1">כניסה לניהול</a>
+  </div>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    }
+    setTimeout(() => {
+      window.location.replace('./?admin=1');
+    }, 450);
+  </script>
+</body>
+</html>
