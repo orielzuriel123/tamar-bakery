@@ -2,63 +2,226 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F3EC" />
   <title>Tamar | קונדיטוריה ביתית ומכירות שבועיות</title>
+  <meta name="description" content="קונדיטוריה ביתית קטנה מחומרי גלם טבעיים — מאפים טריים בהזמנה מוקדמת לסוף השבוע." />
+  <meta property="og:title" content="Tamar | קונדיטוריה ביתית" />
+  <meta property="og:description" content="מכירה שבועית מוגבלת — מאפים טריים הנאפים בעבודת יד בהזמנה אישית." />
+  <meta property="og:image" content="https://adnyxkxjbuzimlynvfjr.supabase.co/storage/v1/object/public/bakery-images/logo.jpg" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/jpeg" href="https://adnyxkxjbuzimlynvfjr.supabase.co/storage/v1/object/public/bakery-images/logo.jpg" />
+
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            linen: '#F7F3EC',
+            parchment: '#FFFDF9',
+            espresso: '#241C17',
+            mocha: '#66584F',
+            crust: '#8C6B53',
+            'crust-dark': '#6B4F3D',
+            sage: '#4E624A',
+            'sage-soft': '#ECF1EA',
+            blush: '#EFE3D5',
+            'blush-soft': '#FAF5EE',
+            hairline: '#E5DCD0',
+          },
+          fontFamily: {
+            serif: ['Frank Ruhl Libre', 'Cormorant Garamond', 'Georgia', 'serif'],
+            display: ['Cormorant Garamond', 'Frank Ruhl Libre', 'Georgia', 'serif'],
+            sans: ['Heebo', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 2px 16px -2px rgba(36, 28, 23, 0.05), 0 1px 4px -1px rgba(36, 28, 23, 0.03)',
+            card: '0 6px 28px -8px rgba(36, 28, 23, 0.08), 0 1px 3px rgba(36, 28, 23, 0.04)',
+            float: '0 16px 40px -10px rgba(36, 28, 23, 0.28), 0 4px 12px -4px rgba(36, 28, 23, 0.14)',
+          }
+        }
+      }
+    };
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Heebo:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
   <style>
     :root {
-      --bg-cream: #F5F0E6;
-      --surface: #FCF9F4;
-      --taupe: #9E8B7E;
-      --taupe-dark: #7A675C;
-      --blush: #EBD8C8;
-      --blush-soft: #F7EFE7;
-      --sage: #5E6F58;
-      --sage-soft: #EBF0E8;
-      --cocoa: #3A2E28;
-      --cocoa-muted: #6C5D54;
-      --border-soft: #DFD5C8;
+      --bg-linen: #F7F3EC;
+      --surface: #FFFDF9;
+      --espresso: #241C17;
+      --mocha: #66584F;
+      --crust: #8C6B53;
+      --crust-dark: #6B4F3D;
+      --sage: #4E624A;
+      --sage-soft: #ECF1EA;
+      --blush: #EFE3D5;
+      --blush-soft: #FAF5EE;
+      --hairline: #E5DCD0;
     }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: 'Heebo', 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-cream);
+      background-color: var(--bg-linen);
       background-image:
-        radial-gradient(at 15% 10%, rgba(235, 216, 200, 0.28) 0px, transparent 50%),
-        radial-gradient(at 85% 90%, rgba(94, 111, 88, 0.08) 0px, transparent 50%),
-        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
-      color: var(--cocoa);
+        radial-gradient(ellipse 80% 50% at 12% 0%, rgba(239, 227, 213, 0.52) 0%, transparent 60%),
+        radial-gradient(ellipse 70% 45% at 90% 95%, rgba(78, 98, 74, 0.08) 0%, transparent 60%),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.028'/%3E%3C/svg%3E");
+      background-attachment: fixed;
+      color: var(--espresso);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
       -webkit-tap-highlight-color: transparent;
     }
+
     .font-serif-he {
       font-family: 'Frank Ruhl Libre', 'Cormorant Garamond', Georgia, serif;
     }
+
+    .font-editorial {
+      font-family: 'Cormorant Garamond', 'Frank Ruhl Libre', Georgia, serif;
+    }
+
     .ltr-num {
       direction: ltr;
       unicode-bidi: isolate;
       display: inline-block;
+      font-variant-numeric: tabular-nums;
     }
-    .toast-enter {
-      animation: toastSlide 0.25s ease-out;
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hide scrollbars cleanly for horizontal filter chips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Tactile Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(24px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cardRise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     @keyframes toastSlide {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(78, 98, 74, 0.45); }
+      50% { box-shadow: 0 0 0 5px rgba(78, 98, 74, 0); }
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    .modal-backdrop {
+      animation: fadeIn 0.2s ease-out;
+    }
+    .modal-panel {
+      animation: sheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toast-enter {
+      animation: toastSlide 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .status-pulse {
+      animation: softPulse 2.4s ease-in-out infinite;
+    }
+    .product-card {
+      animation: cardRise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease;
+    }
+    @media (hover: hover) {
+      .product-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 32px -10px rgba(36, 28, 23, 0.12), 0 2px 6px rgba(36, 28, 23, 0.04);
+        border-color: #D7CABC;
+      }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #EFE9DF 25%, #F8F4ED 50%, #EFE9DF 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite linear;
+    }
+
+    /* Refined focus rings for accessibility */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--crust);
+      outline-offset: 2px;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
   <div id="app" class="flex-1 flex flex-col"></div>
-  <div id="toast-root" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[92%] max-w-md flex flex-col gap-2 items-center"></div>
+  <div id="toast-root" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] pointer-events-none w-[92%] max-w-sm flex flex-col gap-2 items-center"></div>
 
   <script>
+    // =========================================================================
+    // SUPABASE & CORE CONFIG (Preserved exactly)
+    // =========================================================================
     const SUPABASE_URL = 'https://adnyxkxjbuzimlynvfjr.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFkbnl4a3hqYnV6aW1seW52ZmpyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MzIyMTksImV4cCI6MjExMzAwODIxOX0.VxBOmRoPglk_5WcYe-9HonSVPDMlprNpXcmELzykb08';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const ADMIN_EMAILS = ['wzwryl123@gmail.com', 'tamarzur10@gmail.com'];
 
+    // Crisp minimal SVG icon library
+    const ICONS = {
+      receipt: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 8h6m-6 4h4"/></svg>`,
+      pin: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="2.75"/></svg>`,
+      clock: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>`,
+      truck: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h11v-7H3v7zm11 0h4l3 3v3h-7v-6zm-9 6a2 2 0 100-4 2 2 0 000 4zm11 0a2 2 0 100-4 2 2 0 000 4z"/></svg>`,
+      x: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`,
+      check: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`,
+      plus: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5"/></svg>`,
+      minus: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14"/></svg>`,
+      bag: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>`,
+      gift: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M20 12v8a1 1 0 01-1 1H5a1 1 0 01-1-1v-8m16 0H4m16 0V8a1 1 0 00-1-1H5a1 1 0 00-1 1v4m8-5v14m0-14c-1.5-2.5-4.5-2.5-4.5 0S10.5 7 12 7zm0 0c1.5-2.5 4.5-2.5 4.5 0S13.5 7 12 7z"/></svg>`,
+      alert: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>`,
+      nav: `<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>`,
+      copy: `<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>`,
+      whatsapp: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>`,
+      arrowLeft: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>`,
+      eye: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>`,
+      eyeOff: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>`,
+      trash: `<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`,
+      edit: `<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>`,
+      wheat: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 22V4m0 14c-2.5 0-4.5-2-4.5-4.5C10 13.5 12 15.5 12 18zm0 0c2.5 0 4.5-2 4.5-4.5C14 13.5 12 15.5 12 18zm0-6c-2.5 0-4.5-2-4.5-4.5C10 7.5 12 9.5 12 12zm0 0c2.5 0 4.5-2 4.5-4.5C14 7.5 12 9.5 12 12z"/></svg>`,
+      phone: `<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>`,
+      upload: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>`,
+      logout: `<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>`,
+      chef: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M6 13.87A4 4 0 017.41 6a5.11 5.11 0 019.18 0A4 4 0 0118 13.87V19a2 2 0 01-2 2H8a2 2 0 01-2-2v-5.13zM6 17h12"/></svg>`,
+      search: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>`,
+      sparkles: `<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>`,
+      shield: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+      wallet: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65"><rect x="2" y="5" width="20" height="14" rx="2"/><path stroke-linecap="round" d="M2 10h20"/></svg>`,
+      banknote: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>`,
+      layers: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>`,
+      archive: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65"><rect x="2" y="4" width="20" height="5" rx="1"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 9v9a2 2 0 002 2h12a2 2 0 002-2V9m-10 4h4"/></svg>`,
+    };
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
     let state = {
       loading: true,
       error: null,
@@ -91,8 +254,6 @@
       salesHistory: []
     };
 
-    const ADMIN_EMAILS = ['wzwryl123@gmail.com', 'tamarzur10@gmail.com'];
-
     let ui = {
       route: (window.location.hash === '#admin' || new URLSearchParams(window.location.search).has('admin')) ? 'admin' : 'store',
       adminAuthed: false,
@@ -104,15 +265,24 @@
       selectedKosher: 'הכל',
       cart: {},
       checkoutOpen: false,
+      selectedFulfillment: 'pickup1',
+      selectedPayment: 'bit',
       lastCreatedOrder: null,
       trackingOrderId: window.location.hash.startsWith('#track=') ? window.location.hash.replace('#track=', '').trim() : null,
       trackingOrderData: null,
+      trackingLoading: false,
       editingProductId: null,
       productModalOpen: false,
+      productModalPreviewUrl: '',
+      productModalUploading: false,
       confirmArchiveOpen: false,
       quickViewProductId: null,
+      adminPassVisible: false,
     };
 
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
     function esc(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -122,48 +292,30 @@
         .replace(/'/g, '&#39;');
     }
 
+    function fmtMoney(n) {
+      const val = Number(n || 0);
+      return Number.isInteger(val) ? `₪${val}` : `₪${val.toFixed(0)}`;
+    }
+
     function showToast(msg, type = 'info') {
       const root = document.getElementById('toast-root');
       if (!root) return;
       const el = document.createElement('div');
-      const bg = type === 'error' ? 'bg-red-700 text-white' : type === 'success' ? 'bg-emerald-700 text-white' : 'bg-[#3D322E] text-white';
-      el.className = `toast-enter px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium ${bg}`;
-      el.textContent = msg;
+      const styles = type === 'error'
+        ? 'bg-[#8B2E2E] text-white border-[#6E2222]'
+        : type === 'success'
+        ? 'bg-[#3F533B] text-white border-[#32422F]'
+        : 'bg-[#241C17] text-[#F7F3EC] border-[#4A3B31]';
+      const icon = type === 'success' ? ICONS.check : type === 'error' ? ICONS.alert : ICONS.sparkles;
+      el.className = `toast-enter pointer-events-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl shadow-float border text-xs sm:text-sm font-medium ${styles}`;
+      el.innerHTML = `<span class="shrink-0 opacity-90">${icon}</span><span>${esc(msg)}</span>`;
       root.appendChild(el);
-      setTimeout(() => el.remove(), 3000);
-    }
-
-    async function fetchPublicData() {
-      try {
-        const [cfgRes, catRes, prodRes] = await Promise.all([
-          sb.from('sale_config').select('*').eq('id', 1).single(),
-          sb.from('categories').select('*').order('sort_order', { ascending: true }),
-          sb.from('products').select('*').order('created_at', { ascending: true })
-        ]);
-        if (cfgRes.data) state.saleConfig = cfgRes.data;
-        if (catRes.data) state.categories = catRes.data;
-        if (prodRes.data) state.products = prodRes.data;
-        state.loading = false;
-        state.error = null;
-      } catch (err) {
-        state.loading = false;
-        state.error = 'שגיאה בטעינת הנתונים, נסה לרענן את הדף.';
-      }
-      render();
-    }
-
-    async function fetchAdminData() {
-      try {
-        const [ordRes, histRes] = await Promise.all([
-          sb.from('orders').select('*').order('created_at', { ascending: false }),
-          sb.from('sales_history').select('*').order('created_at', { ascending: false })
-        ]);
-        if (ordRes.data) state.orders = ordRes.data;
-        if (histRes.data) state.salesHistory = histRes.data;
-      } catch (e) {
-        showToast('שגיאה בטעינת הזמנות', 'error');
-      }
-      render();
+      setTimeout(() => {
+        el.style.transition = 'opacity 0.22s ease, transform 0.22s ease';
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 240);
+      }, 2800);
     }
 
     function getRemaining(product) {
@@ -189,20 +341,24 @@
       return Boolean(state.saleConfig.is_open) && isAnyStockLeft() && !isClosedBySchedule();
     }
 
-    function getClosingBadgeText() {
+    function getClosingParts() {
       const ca = (state.saleConfig.closes_at || '').trim();
-      if (!ca) return '';
+      if (!ca) return null;
       const target = new Date(ca).getTime();
-      if (isNaN(target)) return '';
+      if (isNaN(target)) return null;
       const diffMs = target - Date.now();
-      if (diffMs <= 0) return '';
-      const totalMin = Math.floor(diffMs / 60000);
-      const days = Math.floor(totalMin / 1440);
-      const hrs = Math.floor((totalMin % 1440) / 60);
-      const mins = totalMin % 60;
-      if (days > 0) return `נסגרת בעוד ${days} ימים ו-${hrs} שעות`;
-      if (hrs > 0) return `נסגרת בעוד ${hrs} שעות ו-${mins} דק׳`;
-      return `נסגרת בעוד ${mins} דקות!`;
+      if (diffMs <= 0) return null;
+      const totalSec = Math.floor(diffMs / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hrs = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      const pad = n => String(n).padStart(2, '0');
+      let label = '';
+      if (days > 0) label = `נסגרת בעוד ${days} ימים ו-${hrs} ש׳`;
+      else if (hrs > 0) label = `נסגרת בעוד ${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+      else label = `נסגרת בעוד ${pad(mins)}:${pad(secs)}`;
+      return { days, hrs, mins, secs, label, urgent: diffMs < 3 * 3600 * 1000 };
     }
 
     function getSavedCustomer() {
@@ -219,7 +375,7 @@
       } catch (e) {}
     }
 
-    function copyTextToClipboard(text, msg = 'הועתק ללוח!') {
+    function copyTextToClipboard(text, msg = 'הועתק ללוח') {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => showToast(msg, 'success')).catch(() => fallbackCopy(text, msg));
       } else {
@@ -290,12 +446,110 @@
       const itemsText = (order.items || []).map(i => `• ${i.qty}× ${i.name}`).join('\n');
       const pk = getOrderPickupDetails(order);
       const pickupInfo = order.fulfillment === 'pickup'
-        ? `\n📍 איסוף מ: ${pk.location}\n🕒 שעות איסוף: ${pk.hours}${pk.mapsUrl ? `\n🗺️ ניווט: ${pk.mapsUrl}` : ''}`
-        : `\n🚗 ההזמנה תצא למשלוח לכתובת: ${order.delivery_address}`;
+        ? `\nאיסוף מ: ${pk.location}\nשעות איסוף: ${pk.hours}${pk.mapsUrl ? `\nניווט: ${pk.mapsUrl}` : ''}`
+        : `\nההזמנה תצא למשלוח לכתובת: ${order.delivery_address}`;
       const msg = `היי ${order.customer_name}! 🌸\nההזמנה שלך מ-${cfg.business_name} (מס' ${order.id}) מוכנה!\n\nמה בהזמנה:\n${itemsText}${pickupInfo}\n\nנתראה!`;
       return `https://wa.me/${formatPhoneForWa(order.customer_phone)}?text=${encodeURIComponent(msg)}`;
     }
 
+    function syncBodyScrollLock() {
+      const anyModal = Boolean(ui.quickViewProductId || ui.checkoutOpen || ui.trackingOrderId || ui.productModalOpen);
+      document.body.style.overflow = anyModal ? 'hidden' : '';
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    function formatTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function getStatusBadgeClasses(status) {
+      switch (status) {
+        case 'שולם':
+          return 'bg-[#E9F2EC] text-[#2F5B3A] border-[#C6DFCD]';
+        case 'מוכן לאיסוף':
+          return 'bg-[#EBF0F7] text-[#2D4D73] border-[#C7D8EE]';
+        case 'נאסף':
+          return 'bg-[#EFE9E1] text-[#5B4E44] border-[#DDD3C7]';
+        case 'בוטלה':
+          return 'bg-[#FBECEC] text-[#8B2E2E] border-[#ECCACA]';
+        default:
+          return 'bg-[#FDF4E7] text-[#8A5A1A] border-[#EFE0C3]';
+      }
+    }
+
+    function getStatusBorderAccent(status) {
+      switch (status) {
+        case 'שולם': return 'border-r-[#4E624A]';
+        case 'מוכן לאיסוף': return 'border-r-[#476B96]';
+        case 'נאסף': return 'border-r-[#B5A798]';
+        case 'בוטלה': return 'border-r-[#B05252]';
+        default: return 'border-r-[#C4914B]';
+      }
+    }
+
+    // Live countdown ticker without re-rendering the entire page
+    setInterval(() => {
+      const badge = document.getElementById('live-closing-badge');
+      if (!badge) return;
+      const parts = getClosingParts();
+      if (!parts) {
+        if (ui.route === 'store' && !ui.checkoutOpen && !ui.quickViewProductId) {
+          render();
+        }
+        return;
+      }
+      const textEl = document.getElementById('live-closing-text');
+      if (textEl) textEl.textContent = parts.label;
+    }, 1000);
+
+    // =========================================================================
+    // DATA FETCHING
+    // =========================================================================
+    async function fetchPublicData() {
+      try {
+        const [cfgRes, catRes, prodRes] = await Promise.all([
+          sb.from('sale_config').select('*').eq('id', 1).single(),
+          sb.from('categories').select('*').order('sort_order', { ascending: true }),
+          sb.from('products').select('*').order('created_at', { ascending: true })
+        ]);
+        if (cfgRes.data) state.saleConfig = cfgRes.data;
+        if (catRes.data) state.categories = catRes.data;
+        if (prodRes.data) state.products = prodRes.data;
+        state.loading = false;
+        state.error = null;
+      } catch (err) {
+        state.loading = false;
+        state.error = 'לא הצלחנו לטעון את התפריט כרגע. נסה לרענן את הדף.';
+      }
+      render();
+    }
+
+    async function fetchAdminData() {
+      try {
+        const [ordRes, histRes] = await Promise.all([
+          sb.from('orders').select('*').order('created_at', { ascending: false }),
+          sb.from('sales_history').select('*').order('created_at', { ascending: false })
+        ]);
+        if (ordRes.data) state.orders = ordRes.data;
+        if (histRes.data) state.salesHistory = histRes.data;
+      } catch (e) {
+        showToast('שגיאה בטעינת הזמנות', 'error');
+      }
+      render();
+    }
+
+    // =========================================================================
+    // ROUTING & GLOBAL KEYBOARD
+    // =========================================================================
     window.addEventListener('hashchange', () => {
       if (window.location.hash === '#admin') {
         ui.route = 'admin';
@@ -310,14 +564,78 @@
       render();
     });
 
-    function openQuickView(prodId) {
-      ui.quickViewProductId = prodId;
-      render();
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (ui.quickViewProductId) closeQuickView();
+      else if (ui.trackingOrderId) closeTracking();
+      else if (ui.checkoutOpen && !ui.lastCreatedOrder) closeCheckout();
+      else if (ui.productModalOpen) closeProductModal();
+    });
+
+    // =========================================================================
+    // CUSTOMER STOREFRONT COMPONENTS
+    // =========================================================================
+    function renderCustomerHeader() {
+      const cfg = state.saleConfig;
+      const cartCount = getCartCount();
+      return `
+        <header class="bg-[#FFFDF9]/88 backdrop-blur-xl border-b border-[#E5DCD0]/80 sticky top-0 z-30">
+          <div class="max-w-4xl mx-auto px-4 sm:px-6 h-[70px] flex items-center justify-between gap-3">
+            <a href="#" onclick="event.preventDefault(); window.scrollTo({top:0, behavior:'smooth'});" class="flex items-center gap-3 group min-w-0">
+              <div class="relative shrink-0">
+                <img src="${esc(cfg.logo_url)}" alt="${esc(cfg.business_name)}" class="w-11 h-11 rounded-full object-cover border border-[#E5DCD0] ring-2 ring-[#EFE3D5]/70 shadow-sm group-hover:scale-[1.03] transition" />
+              </div>
+              <div class="min-w-0">
+                <div class="font-editorial text-[26px] font-semibold tracking-tight text-[#241C17] leading-none truncate">${esc(cfg.business_name)}</div>
+                <div class="text-[11px] text-[#66584F] tracking-wide mt-0.5 truncate">קונדיטוריה ביתית • אפייה שבועית</div>
+              </div>
+            </a>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="openTrackPrompt()" aria-label="מעקב הזמנה" class="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full bg-[#FAF5EE] hover:bg-[#EFE3D5] text-[#241C17] border border-[#E5DCD0] text-xs font-semibold transition">
+                <span class="text-[#8C6B53]">${ICONS.receipt}</span>
+                <span>מעקב הזמנה</span>
+              </button>
+              ${cartCount > 0 && isSaleEffectivelyOpen() ? `
+                <button onclick="openCheckout()" aria-label="פתיחת סל ההזמנה" class="hidden sm:inline-flex items-center gap-2 h-10 px-4 rounded-full bg-[#241C17] hover:bg-[#3A2E27] text-[#F7F3EC] text-xs font-bold shadow-sm transition">
+                  <span>${ICONS.bag}</span>
+                  <span>סל (<span class="ltr-num">${cartCount}</span>)</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </header>
+      `;
     }
 
-    function closeQuickView() {
-      ui.quickViewProductId = null;
-      render();
+    function renderSkeletonGrid() {
+      return `
+        <div class="space-y-6">
+          <div class="bg-[#FFFDF9] rounded-3xl p-6 sm:p-8 border border-[#E5DCD0] space-y-4">
+            <div class="h-6 w-36 rounded-full skeleton"></div>
+            <div class="h-10 w-2/3 rounded-xl skeleton"></div>
+            <div class="h-4 w-1/2 rounded-lg skeleton"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-[#EFE9E1]">
+              <div class="h-12 rounded-2xl skeleton"></div>
+              <div class="h-12 rounded-2xl skeleton"></div>
+              <div class="h-12 rounded-2xl skeleton"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            ${[1, 2, 3, 4].map(() => `
+              <div class="bg-[#FFFDF9] rounded-3xl overflow-hidden border border-[#E5DCD0]">
+                <div class="aspect-[4/3] skeleton"></div>
+                <div class="p-5 space-y-3">
+                  <div class="h-5 w-3/4 rounded-lg skeleton"></div>
+                  <div class="h-3.5 w-full rounded skeleton"></div>
+                  <div class="h-3.5 w-2/3 rounded skeleton"></div>
+                  <div class="h-11 w-full rounded-2xl skeleton mt-2"></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
     }
 
     function renderQuickViewModal() {
@@ -327,39 +645,67 @@
       const rem = getRemaining(prod);
       const soldOut = rem <= 0;
       const inCart = ui.cart[prod.id] || 0;
+      const cat = state.categories.find(c => c.id === prod.category_id);
+
       return `
-        <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onclick="if(event.target===this)closeQuickView()">
-          <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-[#EAE1DA] max-h-[90vh] overflow-y-auto">
-            <div class="relative aspect-[4/3] bg-[#FAF7F4]">
-              <img src="${esc(prod.image_url)}" alt="${esc(prod.name)}" class="w-full h-full object-cover" />
-              <button onclick="closeQuickView()" class="absolute top-3 left-3 w-8 h-8 rounded-full bg-white/90 text-[#3D322E] font-bold shadow">✕</button>
-              <div class="absolute top-3 right-3 flex gap-1.5">
-                <span class="px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${soldOut ? 'bg-stone-800 text-white' : 'bg-white/95 text-emerald-700'}">${soldOut ? 'אזל מהמלאי' : 'במלאי'}</span>
-                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#FBF1EB]/95 text-[#3D322E] shadow-sm">${esc(prod.kosher)}</span>
+        <div class="modal-backdrop fixed inset-0 bg-[#1B1410]/55 backdrop-blur-[3px] z-50 flex items-end sm:items-center justify-center p-0 sm:p-5" onclick="if(event.target===this)closeQuickView()">
+          <div class="modal-panel bg-[#FFFDF9] rounded-t-[28px] sm:rounded-[28px] max-w-xl w-full overflow-hidden shadow-float border border-[#E5DCD0] max-h-[92vh] flex flex-col">
+            <div class="relative aspect-[4/3] sm:aspect-[16/10] bg-[#EFE9DF] shrink-0 overflow-hidden">
+              <img src="${esc(prod.image_url)}" alt="${esc(prod.name)}" class="w-full h-full object-cover ${soldOut ? 'grayscale-[35%]' : ''}" />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#241C17]/30 via-transparent to-transparent pointer-events-none"></div>
+              <button onclick="closeQuickView()" aria-label="סגור חלון" class="absolute top-3.5 left-3.5 w-9 h-9 rounded-full bg-[#FFFDF9]/92 hover:bg-white text-[#241C17] flex items-center justify-center shadow-md transition">
+                ${ICONS.x}
+              </button>
+              <div class="absolute top-3.5 right-3.5 flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm border backdrop-blur-sm ${soldOut ? 'bg-[#241C17]/92 text-[#F7F3EC] border-[#241C17]' : 'bg-[#ECF1EA]/95 text-[#384B34] border-[#C9D7C5]'}">
+                  ${soldOut ? 'אזל מהמלאי' : 'במלאי'}
+                </span>
+                ${(prod.badge || '').trim() ? `
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#8C6B53]/95 text-white shadow-sm">${esc(prod.badge)}</span>
+                ` : ''}
               </div>
             </div>
-            <div class="p-5 space-y-3">
-              <div class="flex items-start justify-between gap-2">
-                <h3 class="text-lg font-extrabold">${esc(prod.name)}</h3>
-                <span class="text-lg font-extrabold text-[#87756E] ltr-num">₪${prod.price}</span>
+
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-4">
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-2 text-[11px] font-semibold text-[#8C6B53] tracking-wide">
+                  ${cat ? `<span>${esc(cat.name)}</span><span>•</span>` : ''}
+                  <span>${esc(prod.kosher)}</span>
+                </div>
+                <div class="flex items-baseline justify-between gap-3">
+                  <h3 class="font-serif-he text-2xl font-bold text-[#241C17] leading-tight">${esc(prod.name)}</h3>
+                  <span class="font-serif-he text-2xl font-bold text-[#8C6B53] ltr-num shrink-0">${fmtMoney(prod.price)}</span>
+                </div>
               </div>
-              <p class="text-sm text-[#6E615B] leading-relaxed">${esc(prod.description)}</p>
+
+              ${(prod.description || '').trim() ? `
+                <p class="text-sm text-[#66584F] leading-relaxed">${esc(prod.description)}</p>
+              ` : ''}
+
               ${(prod.allergens || '').trim() ? `
-                <div class="p-2.5 rounded-xl bg-[#FAF7F4] border border-[#EAE1DA] text-xs text-[#6E615B]">
-                  <strong class="text-[#3D322E]">אלרגנים / הערות:</strong> ${esc(prod.allergens)}
+                <div class="flex items-start gap-2.5 p-3.5 rounded-2xl bg-[#FAF5EE] border border-[#E5DCD0] text-xs text-[#66584F]">
+                  <span class="text-[#8C6B53] shrink-0 mt-0.5">${ICONS.alert}</span>
+                  <div><strong class="text-[#241C17]">אלרגנים ורכיבים:</strong> ${esc(prod.allergens)}</div>
                 </div>
               ` : ''}
+
               <div class="pt-2">
                 ${soldOut ? `
-                  <button disabled class="w-full py-3 rounded-xl bg-stone-100 text-stone-400 font-bold text-sm">אזל מהמלאי</button>
+                  <button disabled class="w-full h-12 rounded-2xl bg-[#EFE9DF] text-[#9A8B7E] font-bold text-sm border border-[#E5DCD0] cursor-not-allowed">אזל מהמלאי השבוע</button>
                 ` : inCart > 0 ? `
-                  <div class="flex items-center justify-between bg-[#FBF1EB] rounded-xl p-2 border border-[#F2DDD0]">
-                    <button onclick="updateCart('${prod.id}', -1)" class="w-10 h-10 rounded-lg bg-white text-[#3D322E] font-bold shadow-sm">-</button>
-                    <span class="text-sm font-extrabold">${inCart} בסל</span>
-                    <button onclick="updateCart('${prod.id}', 1)" class="w-10 h-10 rounded-lg bg-[#A6958E] text-white font-bold shadow-sm">+</button>
+                  <div class="flex items-center justify-between bg-[#FAF5EE] rounded-2xl p-1.5 border border-[#E5DCD0]">
+                    <button onclick="updateCart('${esc(prod.id)}', -1)" aria-label="הסר יחידה" class="w-11 h-11 rounded-xl bg-[#FFFDF9] hover:bg-[#EFE3D5]/60 text-[#241C17] flex items-center justify-center border border-[#E5DCD0] transition">${ICONS.minus}</button>
+                    <div class="text-center">
+                      <div class="text-sm font-extrabold text-[#241C17]"><span class="ltr-num">${inCart}</span> בסל</div>
+                      <div class="text-[11px] text-[#66584F] ltr-num">${fmtMoney(inCart * Number(prod.price))}</div>
+                    </div>
+                    <button onclick="updateCart('${esc(prod.id)}', 1)" aria-label="הוסף יחידה" class="w-11 h-11 rounded-xl bg-[#241C17] hover:bg-[#3A2E27] text-[#F7F3EC] flex items-center justify-center shadow-sm transition">${ICONS.plus}</button>
                   </div>
                 ` : `
-                  <button onclick="updateCart('${prod.id}', 1)" class="w-full py-3 rounded-xl bg-[#A6958E] hover:bg-[#87756E] text-white font-bold text-sm shadow">הוסף להזמנה</button>
+                  <button onclick="updateCart('${esc(prod.id)}', 1)" class="w-full h-12 rounded-2xl bg-[#241C17] hover:bg-[#3A2E27] text-[#F7F3EC] font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition">
+                    <span>${ICONS.plus}</span>
+                    <span>הוספה להזמנה • <span class="ltr-num">${fmtMoney(prod.price)}</span></span>
+                  </button>
                 `}
               </div>
             </div>
@@ -368,41 +714,27 @@
       `;
     }
 
-    function renderCustomerHeader() {
-      const cfg = state.saleConfig;
-      return `
-        <header class="bg-[#FCF9F4]/92 backdrop-blur-md border-b border-[#DFD5C8] sticky top-0 z-30">
-          <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <img src="${esc(cfg.logo_url)}" alt="${esc(cfg.business_name)}" class="w-12 h-12 rounded-full object-cover border border-[#DFD5C8] ring-2 ring-[#EBD8C8]/60 shadow-sm" />
-              <div>
-                <h1 class="font-serif-he text-2xl font-bold tracking-tight text-[#3A2E28] leading-none">${esc(cfg.business_name)}</h1>
-                <p class="text-[11px] text-[#6C5D54] mt-1 tracking-wide">אפייה ביתית קטנה מחומרי גלם טבעיים</p>
-              </div>
-            </div>
-            <button onclick="openTrackPrompt()" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-[#F7EFE7] text-[#3A2E28] border border-[#DFD5C8] hover:bg-[#EBD8C8]/70 transition">
-              <svg class="w-3.5 h-3.5 text-[#7A675C]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-              <span>מעקב הזמנה</span>
-            </button>
-          </div>
-        </header>
-      `;
-    }
-
     function renderTrackInputModal() {
       if (ui.trackingOrderId !== '__PROMPT__') return '';
       return `
-        <div class="fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
-          <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-[#EAE1DA]">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="text-base font-bold">בדיקת סטטוס הזמנה</h3>
-              <button onclick="closeTracking()" class="w-8 h-8 rounded-full bg-[#FAF7F4] text-[#6E615B] font-bold">✕</button>
+        <div class="modal-backdrop fixed inset-0 bg-[#1B1410]/50 backdrop-blur-[3px] z-50 flex items-center justify-center p-4" onclick="if(event.target===this)closeTracking()">
+          <div class="modal-panel bg-[#FFFDF9] rounded-3xl max-w-sm w-full p-6 shadow-float border border-[#E5DCD0] space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-serif-he text-xl font-bold text-[#241C17]">מעקב הזמנה</h3>
+                <p class="text-xs text-[#66584F] mt-0.5">הזינו את מספר ההזמנה שקיבלתם בסיום הרכישה</p>
+              </div>
+              <button onclick="closeTracking()" aria-label="סגור" class="w-8 h-8 rounded-full bg-[#FAF5EE] hover:bg-[#EFE3D5] text-[#66584F] flex items-center justify-center transition">${ICONS.x}</button>
             </div>
-            <p class="text-xs text-[#6E615B] mb-3">הזן את מספר ההזמנה שקיבלת בסיום הרכישה (לדוגמה <span class="ltr-num font-semibold">TM-101</span>):</p>
-            <div class="flex gap-2">
-              <input id="track-search-input" type="text" placeholder="TM-101" class="flex-1 px-3 py-2.5 rounded-xl border border-[#EAE1DA] text-sm ltr-num text-right" />
-              <button onclick="searchTrackingOrder()" class="px-4 py-2.5 rounded-xl bg-[#A6958E] text-white text-sm font-semibold">בדוק</button>
-            </div>
+            <form onsubmit="event.preventDefault(); searchTrackingOrder();" class="space-y-3">
+              <div class="relative">
+                <input id="track-search-input" type="text" required placeholder="TM-101" class="w-full h-12 px-4 rounded-2xl bg-[#FAF5EE] border border-[#E5DCD0] text-sm font-semibold ltr-num text-center tracking-wider focus:bg-white focus:border-[#8C6B53] focus:outline-none transition" />
+              </div>
+              <button type="submit" class="w-full h-11 rounded-2xl bg-[#241C17] hover:bg-[#3A2E27] text-[#F7F3EC] text-sm font-bold flex items-center justify-center gap-2 transition">
+                <span>${ICONS.search}</span>
+                <span>בדיקת סטטוס</span>
+              </button>
+            </form>
           </div>
         </div>
       `;
@@ -411,92 +743,110 @@
     function renderOrderTrackingModal() {
       if (!ui.trackingOrderId || ui.trackingOrderId === '__PROMPT__') return '';
       const order = ui.trackingOrderData;
-      const cfg = state.saleConfig;
       const steps = ['חדשה', 'שולם', 'מוכן לאיסוף', 'נאסף'];
       const currentIdx = order ? steps.indexOf(order.status) : -1;
 
       return `
-        <div class="fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
-          <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-[#EAE1DA] max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between mb-4">
-              <h3 class="text-lg font-bold">מעקב הזמנה</h3>
-              <button onclick="closeTracking()" class="w-8 h-8 rounded-full bg-[#FAF7F4] text-[#6E615B] flex items-center justify-center font-bold">✕</button>
+        <div class="modal-backdrop fixed inset-0 bg-[#1B1410]/55 backdrop-blur-[3px] z-50 flex items-center justify-center p-4" onclick="if(event.target===this)closeTracking()">
+          <div class="modal-panel bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 shadow-float border border-[#E5DCD0] max-h-[90vh] overflow-y-auto space-y-5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif-he text-2xl font-bold text-[#241C17]">מעקב הזמנה</h3>
+              <button onclick="closeTracking()" aria-label="סגור" class="w-8 h-8 rounded-full bg-[#FAF5EE] hover:bg-[#EFE3D5] text-[#66584F] flex items-center justify-center transition">${ICONS.x}</button>
             </div>
-            ${!order ? `
-              <div class="text-center py-6">
-                <p class="text-sm text-[#6E615B] mb-4">לא נמצאה הזמנה עם המספר <span class="font-bold ltr-num">${esc(ui.trackingOrderId)}</span>.</p>
-                <div class="flex gap-2">
-                  <input id="track-search-input" type="text" placeholder="הזן מספר הזמנה" class="flex-1 px-3 py-2 rounded-xl border border-[#EAE1DA] text-sm" />
-                  <button onclick="searchTrackingOrder()" class="px-4 py-2 rounded-xl bg-[#A6958E] text-white text-sm font-semibold">חפש</button>
+
+            ${ui.trackingLoading ? `
+              <div class="py-10 text-center space-y-3">
+                <div class="w-8 h-8 border-2 border-[#E5DCD0] border-t-[#8C6B53] rounded-full animate-spin mx-auto"></div>
+                <p class="text-xs text-[#66584F]">מחפש את ההזמנה...</p>
+              </div>
+            ` : !order ? `
+              <div class="text-center py-4 space-y-4">
+                <div class="w-12 h-12 rounded-2xl bg-[#FAF5EE] border border-[#E5DCD0] text-[#8C6B53] flex items-center justify-center mx-auto">${ICONS.receipt}</div>
+                <div>
+                  <p class="text-sm font-bold text-[#241C17]">לא נמצאה הזמנה</p>
+                  <p class="text-xs text-[#66584F] mt-1">לא מצאנו הזמנה עם המספר <bdi class="font-bold text-[#241C17] ltr-num">${esc(ui.trackingOrderId)}</bdi></p>
                 </div>
+                <form onsubmit="event.preventDefault(); searchTrackingOrder();" class="flex gap-2">
+                  <input id="track-search-input" type="text" placeholder="TM-101" class="flex-1 h-11 px-3 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] text-sm ltr-num text-center" />
+                  <button type="submit" class="px-5 h-11 rounded-xl bg-[#241C17] text-[#F7F3EC] text-xs font-bold">חפש</button>
+                </form>
               </div>
             ` : `
-              <div class="space-y-4">
-                <div class="bg-[#FAF7F4] rounded-xl p-3.5 border border-[#EAE1DA]">
-                  <div class="flex justify-between items-center text-sm mb-1">
-                    <span class="text-[#6E615B]">מספר הזמנה:</span>
-                    <span class="font-bold ltr-num">${esc(order.id)}</span>
+              <div class="space-y-5">
+                <div class="bg-[#FAF5EE] rounded-2xl p-4 border border-[#E5DCD0] flex items-center justify-between">
+                  <div>
+                    <div class="text-[11px] text-[#66584F]">מספר הזמנה</div>
+                    <div class="font-bold text-base text-[#241C17] ltr-num">${esc(order.id)}</div>
                   </div>
-                  <div class="flex justify-between items-center text-sm">
-                    <span class="text-[#6E615B]">מזמין:</span>
-                    <span class="font-semibold">${esc(order.customer_name)}</span>
+                  <div class="text-left">
+                    <div class="text-[11px] text-[#66584F]">על שם</div>
+                    <div class="font-bold text-sm text-[#241C17]">${esc(order.customer_name)}</div>
                   </div>
                 </div>
 
                 ${order.status === 'בוטלה' ? `
-                  <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm font-semibold text-center">הזמנה זו בוטלה</div>
+                  <div class="p-3.5 rounded-2xl bg-[#FBECEC] border border-[#ECCACA] text-[#8B2E2E] text-sm font-bold text-center">הזמנה זו בוטלה</div>
                 ` : `
-                  <div class="flex items-center justify-between gap-1 px-1 py-2">
-                    ${steps.map((st, idx) => {
-                      const done = idx <= currentIdx;
-                      return `
-                        <div class="flex-1 flex flex-col items-center text-center">
-                          <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold mb-1 ${done ? 'bg-[#A6958E] text-white' : 'bg-[#EAE1DA] text-[#6E615B]'}">
-                            ${done ? '✓' : idx + 1}
+                  <div class="relative px-1 py-2">
+                    <div class="absolute top-[22px] right-7 left-7 h-[2px] bg-[#E5DCD0]"></div>
+                    <div class="absolute top-[22px] right-7 h-[2px] bg-[#4E624A] transition-all duration-500" style="width: ${currentIdx <= 0 ? '0%' : `${(currentIdx / (steps.length - 1)) * 76}%`}"></div>
+                    <div class="relative flex items-start justify-between">
+                      ${steps.map((st, idx) => {
+                        const done = idx <= currentIdx;
+                        const active = idx === currentIdx;
+                        return `
+                          <div class="flex flex-col items-center text-center w-1/4">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold mb-1.5 transition border-2 ${done ? 'bg-[#4E624A] border-[#4E624A] text-white' : 'bg-[#FFFDF9] border-[#E5DCD0] text-[#9A8B7E]'} ${active ? 'ring-4 ring-[#ECF1EA]' : ''}">
+                              ${done ? ICONS.check : idx + 1}
+                            </div>
+                            <span class="text-[11px] leading-tight ${done ? 'font-bold text-[#241C17]' : 'text-[#66584F]'}">${st}</span>
                           </div>
-                          <span class="text-[11px] leading-tight ${done ? 'font-bold text-[#3D322E]' : 'text-[#6E615B]'}">${st}</span>
-                        </div>
-                      `;
-                    }).join('')}
+                        `;
+                      }).join('')}
+                    </div>
                   </div>
                 `}
 
-                <div class="border-t border-[#EAE1DA] pt-3">
-                  <p class="text-xs font-bold text-[#6E615B] mb-2">פירוט הזמנה:</p>
-                  <ul class="space-y-1 text-sm">
+                <div class="border-t border-[#E5DCD0] pt-4 space-y-2">
+                  <div class="text-xs font-bold text-[#66584F] mb-2">פירוט ההזמנה</div>
+                  <ul class="space-y-1.5 text-sm">
                     ${(order.items || []).map(it => `
-                      <li class="flex justify-between">
-                        <span>${it.qty}× ${esc(it.name)}</span>
-                        <span class="font-medium ltr-num">₪${it.qty * it.price}</span>
+                      <li class="flex justify-between items-baseline gap-2">
+                        <span class="text-[#241C17]"><span class="font-bold text-[#8C6B53] ltr-num">${it.qty}×</span> ${esc(it.name)}</span>
+                        <span class="font-medium text-[#66584F] ltr-num">${fmtMoney(it.qty * it.price)}</span>
                       </li>
                     `).join('')}
                     ${Number(order.delivery_fee) > 0 ? `
-                      <li class="flex justify-between text-[#6E615B]">
+                      <li class="flex justify-between text-[#66584F] text-xs pt-1">
                         <span>משלוח</span>
-                        <span class="ltr-num">₪${order.delivery_fee}</span>
+                        <span class="ltr-num">${fmtMoney(order.delivery_fee)}</span>
                       </li>
                     ` : ''}
                   </ul>
-                  <div class="flex justify-between font-bold text-base mt-2 pt-2 border-t border-[#EAE1DA]">
-                    <span>סה״כ לתשלום</span>
-                    <span class="ltr-num">₪${order.total}</span>
+                  <div class="flex justify-between items-baseline font-serif-he font-bold text-lg pt-3 mt-2 border-t border-[#EFE9E1]">
+                    <span>סה״כ</span>
+                    <span class="ltr-num text-[#241C17]">${fmtMoney(order.total)}</span>
                   </div>
                 </div>
 
                 ${order.fulfillment === 'pickup' ? (() => {
                   const pk = getOrderPickupDetails(order);
                   return `
-                    <div class="bg-[#FBF1EB] rounded-xl p-3 text-xs space-y-1 border border-[#F2DDD0]">
-                      <div class="font-bold text-[#3D322E]">📍 פרטי איסוף:</div>
-                      <div>${esc(pk.location)}</div>
-                      <div>🕒 ${esc(pk.hours)}</div>
-                      ${pk.mapsUrl ? `<a href="${esc(pk.mapsUrl)}" target="_blank" rel="noopener" class="inline-block mt-1 text-[#87756E] underline font-semibold">פתח בניווט (Waze / Maps)</a>` : ''}
+                    <div class="bg-[#FAF5EE] rounded-2xl p-4 border border-[#E5DCD0] text-xs space-y-1.5">
+                      <div class="font-bold text-[#241C17] flex items-center gap-1.5"><span class="text-[#4E624A]">${ICONS.pin}</span><span>פרטי איסוף</span></div>
+                      <div class="text-[#241C17]">${esc(pk.location)}</div>
+                      <div class="text-[#66584F] flex items-center gap-1.5">${ICONS.clock}<span>${esc(pk.hours)}</span></div>
+                      ${pk.mapsUrl ? `
+                        <a href="${esc(pk.mapsUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-1.5 px-3 py-1.5 rounded-xl bg-[#FFFDF9] border border-[#E5DCD0] text-[#8C6B53] font-bold hover:bg-[#EFE3D5]/60 transition">
+                          ${ICONS.nav}<span>פתיחה בניווט</span>
+                        </a>
+                      ` : ''}
                     </div>
                   `;
                 })() : `
-                  <div class="bg-[#FBF1EB] rounded-xl p-3 text-xs space-y-1 border border-[#F2DDD0]">
-                    <div class="font-bold text-[#3D322E]">🚗 משלוח לכתובת:</div>
-                    <div>${esc(order.delivery_address)}</div>
+                  <div class="bg-[#FAF5EE] rounded-2xl p-4 border border-[#E5DCD0] text-xs space-y-1">
+                    <div class="font-bold text-[#241C17] flex items-center gap-1.5"><span class="text-[#8C6B53]">${ICONS.truck}</span><span>משלוח לכתובת</span></div>
+                    <div class="text-[#66584F]">${esc(order.delivery_address)}</div>
                   </div>
                 `}
               </div>
@@ -516,68 +866,85 @@
       const freeAbove = Number(cfg.free_delivery_above || 0);
       const effectiveDelivFee = (freeAbove > 0 && subtotal >= freeAbove) ? 0 : Number(cfg.delivery_fee || 0);
       const delivAllowed = Boolean(cfg.delivery_enabled) && (minDeliv <= 0 || subtotal >= minDeliv);
+      const hasSecondPickup = Boolean((cfg.pickup_location_2 || '').trim());
+
+      // Normalize selected fulfillment in case options changed
+      if (ui.selectedFulfillment === 'pickup2' && !hasSecondPickup) ui.selectedFulfillment = 'pickup1';
+      if (ui.selectedFulfillment === 'delivery' && !delivAllowed) ui.selectedFulfillment = 'pickup1';
+
+      const displayTotal = ui.selectedFulfillment === 'delivery' ? subtotal + effectiveDelivFee : subtotal;
+      const remainingForFree = (cfg.delivery_enabled && freeAbove > 0 && subtotal < freeAbove) ? (freeAbove - subtotal) : 0;
 
       if (ui.lastCreatedOrder) {
         const order = ui.lastCreatedOrder;
-        const payLabel = order.paymentMethod === 'bit' ? 'Bit (ביט)' : order.paymentMethod === 'paybox' ? 'PayBox (פייבוקס)' : 'מזומן באיסוף';
+        const payLabel = order.paymentMethod === 'bit' ? 'Bit' : order.paymentMethod === 'paybox' ? 'PayBox' : 'מזומן';
         return `
-          <div class="fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
-            <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[#EAE1DA] max-h-[90vh] overflow-y-auto space-y-4">
-              <div class="text-center space-y-1">
-                <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl mx-auto mb-2">✓</div>
-                <h2 class="text-xl font-extrabold">ההזמנה התקבלה ושוריינה!</h2>
-                <p class="text-sm text-[#6E615B]">מספר הזמנה: <span class="font-bold text-[#3D322E] ltr-num">${esc(order.id)}</span></p>
+          <div class="modal-backdrop fixed inset-0 bg-[#1B1410]/55 backdrop-blur-[3px] z-50 flex items-center justify-center p-4">
+            <div class="modal-panel bg-[#FFFDF9] rounded-[28px] max-w-md w-full p-6 shadow-float border border-[#E5DCD0] max-h-[92vh] overflow-y-auto space-y-5">
+              <div class="text-center space-y-2 pt-1">
+                <div class="w-14 h-14 rounded-full bg-[#ECF1EA] text-[#4E624A] border border-[#C9D7C5] flex items-center justify-center mx-auto">
+                  <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <h2 class="font-serif-he text-2xl font-bold text-[#241C17]">ההזמנה התקבלה ושוריינה</h2>
+                <button onclick="copyTextToClipboard('${esc(order.id)}', 'מספר ההזמנה הועתק')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF5EE] border border-[#E5DCD0] text-xs font-bold text-[#241C17] hover:bg-[#EFE3D5]/70 transition">
+                  <span class="text-[#66584F]">מספר הזמנה:</span>
+                  <span class="ltr-num">${esc(order.id)}</span>
+                  <span class="text-[#8C6B53]">${ICONS.copy}</span>
+                </button>
               </div>
 
-              <div class="bg-[#FAF7F4] rounded-xl p-4 border border-[#EAE1DA] text-sm space-y-1.5">
+              <div class="bg-[#FAF5EE] rounded-2xl p-4 border border-[#E5DCD0] text-sm space-y-2">
                 ${order.items.map(it => `
-                  <div class="flex justify-between">
-                    <span>${it.qty}× ${esc(it.name)}</span>
-                    <span class="ltr-num font-medium">₪${it.qty * it.price}</span>
+                  <div class="flex justify-between items-baseline">
+                    <span><span class="font-bold text-[#8C6B53] ltr-num">${it.qty}×</span> ${esc(it.name)}</span>
+                    <span class="ltr-num font-medium text-[#66584F]">${fmtMoney(it.qty * it.price)}</span>
                   </div>
                 `).join('')}
                 ${Number(order.delivery_fee) > 0 ? `
-                  <div class="flex justify-between text-[#6E615B]">
-                    <span>משלוח</span>
-                    <span class="ltr-num">₪${order.delivery_fee}</span>
+                  <div class="flex justify-between text-[#66584F] text-xs pt-1 border-t border-[#E5DCD0]">
+                    <span>דמי משלוח</span>
+                    <span class="ltr-num">${fmtMoney(order.delivery_fee)}</span>
                   </div>
                 ` : ''}
-                <div class="flex justify-between font-extrabold text-base pt-2 border-t border-[#EAE1DA]">
-                  <span>סה״כ לתשלום (${payLabel})</span>
-                  <span class="ltr-num">₪${order.total}</span>
+                <div class="flex justify-between items-baseline font-serif-he font-bold text-lg pt-2.5 border-t border-[#E5DCD0]">
+                  <span>סה״כ (${payLabel})</span>
+                  <span class="ltr-num">${fmtMoney(order.total)}</span>
                 </div>
               </div>
 
               ${order.paymentMethod === 'bit' && cfg.bit_link ? `
-                <a href="${esc(cfg.bit_link)}" target="_blank" rel="noopener" class="block w-full text-center py-3 rounded-xl bg-[#00B4D8] text-white font-bold shadow hover:opacity-95 transition">
-                  מעבר לתשלום ב-Bit (₪${order.total})
+                <a href="${esc(cfg.bit_link)}" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 w-full h-12 rounded-2xl bg-[#00A8C8] hover:bg-[#0095B2] text-white font-bold text-sm shadow-sm transition">
+                  <span>מעבר לתשלום ב-Bit</span>
+                  <span class="ltr-num">(${fmtMoney(order.total)})</span>
                 </a>
               ` : order.paymentMethod === 'paybox' && cfg.paybox_link ? `
-                <a href="${esc(cfg.paybox_link)}" target="_blank" rel="noopener" class="block w-full text-center py-3 rounded-xl bg-[#1D70B8] text-white font-bold shadow hover:opacity-95 transition">
-                  מעבר לתשלום ב-PayBox (₪${order.total})
+                <a href="${esc(cfg.paybox_link)}" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 w-full h-12 rounded-2xl bg-[#1D6EB8] hover:bg-[#175B99] text-white font-bold text-sm shadow-sm transition">
+                  <span>מעבר לתשלום ב-PayBox</span>
+                  <span class="ltr-num">(${fmtMoney(order.total)})</span>
                 </a>
               ` : `
-                <div class="p-3 rounded-xl bg-[#FBF1EB] border border-[#F2DDD0] text-xs text-center font-medium">
-                  ${order.paymentMethod === 'cash' ? 'בחרת בתשלום במזומן בעת קבלת ההזמנה.' : 'קישור התשלום יישלח אליך ישירות בווטסאפ.'}
+                <div class="p-3.5 rounded-2xl bg-[#FAF5EE] border border-[#E5DCD0] text-xs text-center font-medium text-[#66584F]">
+                  ${order.paymentMethod === 'cash' ? 'בחרתם בתשלום במזומן בעת קבלת ההזמנה.' : 'קישור התשלום יישלח אליכם ישירות בווטסאפ.'}
                 </div>
               `}
 
-              <div class="p-3 rounded-xl bg-[#FAF7F4] border border-[#EAE1DA] text-xs space-y-1">
+              <div class="p-4 rounded-2xl bg-[#FAF5EE] border border-[#E5DCD0] text-xs space-y-1.5">
                 ${order.fulfillment === 'pickup' ? (() => {
                   const pk = getOrderPickupDetails(order);
                   return `
-                    <div class="font-bold">📍 איסוף עצמי: ${esc(pk.location)}</div>
-                    <div>🕒 ${esc(pk.hours)}</div>
+                    <div class="font-bold text-[#241C17] flex items-center gap-1.5"><span class="text-[#4E624A]">${ICONS.pin}</span><span>איסוף עצמי: ${esc(pk.location)}</span></div>
+                    <div class="text-[#66584F] flex items-center gap-1.5">${ICONS.clock}<span>${esc(pk.hours)}</span></div>
+                    ${pk.mapsUrl ? `<a href="${esc(pk.mapsUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[#8C6B53] font-bold underline pt-1">${ICONS.nav}<span>ניווט לנקודת האיסוף</span></a>` : ''}
                   `;
                 })() : `
-                  <div class="font-bold">🚗 משלוח לכתובת: ${esc(order.deliveryAddress)}</div>
+                  <div class="font-bold text-[#241C17] flex items-center gap-1.5"><span class="text-[#8C6B53]">${ICONS.truck}</span><span>משלוח לכתובת: ${esc(order.deliveryAddress)}</span></div>
                 `}
-                <div class="text-[#6E615B]">נעדכן אותך בווטסאפ ברגע שההזמנה מוכנה!</div>
+                <div class="text-[#66584F] pt-1 border-t border-[#E5DCD0]">נשלח לכם הודעה בווטסאפ ברגע שההזמנה תהיה מוכנה.</div>
               </div>
 
-              <div class="flex gap-2 pt-1">
-                <button onclick="openOrderTracking('${esc(order.id)}')" class="flex-1 py-2.5 rounded-xl bg-[#F2DDD0] text-[#3D322E] font-bold text-sm">מעקב הזמנה</button>
-                <button onclick="closeCheckout()" class="flex-1 py-2.5 rounded-xl bg-[#3D322E] text-white font-bold text-sm">חזרה לתפריט</button>
+              <div class="flex gap-2.5 pt-1">
+                <button onclick="openOrderTracking('${esc(order.id)}')" class="flex-1 h-11 rounded-2xl bg-[#EFE3D5] hover:bg-[#E5D5C3] text-[#241C17] font-bold text-xs transition">מעקב הזמנה</button>
+                <button onclick="closeCheckout()" class="flex-1 h-11 rounded-2xl bg-[#241C17] hover:bg-[#3A2E27] text-[#F7F3EC] font-bold text-xs transition">חזרה לתפריט</button>
               </div>
             </div>
           </div>
@@ -585,120 +952,177 @@
       }
 
       return `
-        <div class="fixed inset-0 bg-black/45 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 shadow-2xl border border-[#EAE1DA] max-h-[92vh] overflow-y-auto">
-            <div class="flex items-center justify-between mb-4">
-              <h2 class="text-lg font-extrabold">סיום הזמנה</h2>
-              <button onclick="closeCheckout()" class="w-8 h-8 rounded-full bg-[#FAF7F4] text-[#6E615B] font-bold">✕</button>
+        <div class="modal-backdrop fixed inset-0 bg-[#1B1410]/55 backdrop-blur-[3px] z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)closeCheckout()">
+          <div class="modal-panel bg-[#FFFDF9] rounded-t-[28px] sm:rounded-[28px] max-w-lg w-full shadow-float border border-[#E5DCD0] max-h-[93vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-[#EFE9E1] flex items-center justify-between shrink-0 bg-[#FFFDF9]">
+              <div>
+                <h2 class="font-serif-he text-xl font-bold text-[#241C17]">סיכום וסיום הזמנה</h2>
+                <p class="text-[11px] text-[#66584F]">מילוי מהיר לשריון המאפים מהמכירה השבועית</p>
+              </div>
+              <button onclick="closeCheckout()" aria-label="סגור" class="w-9 h-9 rounded-full bg-[#FAF5EE] hover:bg-[#EFE3D5] text-[#66584F] flex items-center justify-center transition">${ICONS.x}</button>
             </div>
 
-            <div class="bg-[#FAF7F4] rounded-xl p-3.5 border border-[#EAE1DA] mb-4 space-y-2">
-              ${cartItems.map(({ product, qty }) => `
-                <div class="flex items-center justify-between text-sm">
+            <div class="p-5 overflow-y-auto space-y-5">
+              ${cartItems.length === 0 ? `
+                <div class="py-10 text-center space-y-3">
+                  <p class="text-sm text-[#66584F]">הסל שלך ריק כרגע.</p>
+                  <button onclick="closeCheckout()" class="px-5 h-10 rounded-full bg-[#241C17] text-[#F7F3EC] text-xs font-bold">חזרה לתפריט</button>
+                </div>
+              ` : `
+                <!-- Cart Items Review -->
+                <div class="bg-[#FAF5EE] rounded-2xl p-4 border border-[#E5DCD0] space-y-3">
+                  ${cartItems.map(({ product, qty }) => `
+                    <div class="flex items-center gap-3">
+                      <img src="${esc(product.image_url)}" alt="" class="w-12 h-12 rounded-xl object-cover border border-[#E5DCD0] shrink-0" />
+                      <div class="flex-1 min-w-0">
+                        <div class="text-sm font-bold text-[#241C17] truncate">${esc(product.name)}</div>
+                        <div class="text-xs text-[#8C6B53] font-semibold ltr-num">${fmtMoney(qty * Number(product.price))}</div>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="updateCart('${esc(product.id)}', -1)" aria-label="הפחת" class="w-7 h-7 rounded-lg bg-[#FFFDF9] border border-[#E5DCD0] text-[#241C17] flex items-center justify-center">${ICONS.minus}</button>
+                        <span class="w-5 text-center text-xs font-bold tabular-nums">${qty}</span>
+                        <button type="button" onclick="updateCart('${esc(product.id)}', 1)" aria-label="הוסף" class="w-7 h-7 rounded-lg bg-[#241C17] text-[#F7F3EC] flex items-center justify-center">${ICONS.plus}</button>
+                      </div>
+                    </div>
+                  `).join('')}
+
+                  ${remainingForFree > 0 ? `
+                    <div class="pt-2.5 border-t border-[#E5DCD0] space-y-1.5">
+                      <div class="flex justify-between text-[11px] text-[#66584F]">
+                        <span>הוסיפו עוד <strong class="text-[#241C17] ltr-num">${fmtMoney(remainingForFree)}</strong> למשלוח חינם</span>
+                        <span class="ltr-num">${Math.min(100, Math.round((subtotal / freeAbove) * 100))}%</span>
+                      </div>
+                      <div class="h-1.5 w-full rounded-full bg-[#E5DCD0] overflow-hidden">
+                        <div class="h-full rounded-full bg-[#4E624A] transition-all duration-300" style="width:${Math.min(100, Math.round((subtotal / freeAbove) * 100))}%"></div>
+                      </div>
+                    </div>
+                  ` : (cfg.delivery_enabled && freeAbove > 0 && subtotal >= freeAbove ? `
+                    <div class="pt-2.5 border-t border-[#E5DCD0] text-[11px] font-bold text-[#4E624A] flex items-center gap-1.5">
+                      ${ICONS.check}<span>ההזמנה זכאית למשלוח חינם</span>
+                    </div>
+                  ` : '')}
+
+                  <div id="checkout-delivery-row" class="${ui.selectedFulfillment === 'delivery' ? '' : 'hidden'} flex justify-between text-xs text-[#66584F] pt-2 border-t border-[#E5DCD0]">
+                    <span>דמי משלוח</span>
+                    <span class="ltr-num font-semibold">${effectiveDelivFee === 0 ? 'חינם' : fmtMoney(effectiveDelivFee)}</span>
+                  </div>
+                  <div class="flex justify-between items-baseline pt-2.5 border-t border-[#E5DCD0]">
+                    <span class="text-sm font-bold text-[#241C17]">סה״כ לתשלום</span>
+                    <span id="checkout-total-display" class="font-serif-he text-2xl font-bold text-[#241C17] ltr-num">${fmtMoney(displayTotal)}</span>
+                  </div>
+                </div>
+
+                <!-- Checkout Form -->
+                <form id="checkout-form" onsubmit="submitOrder(event)" class="space-y-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-bold text-[#241C17] mb-1.5">שם מלא <span class="text-[#8C6B53]">*</span></label>
+                      <input id="co-name" type="text" required value="${esc(savedCust.name || '')}" placeholder="למשל: יעל ישראלי" class="w-full h-11 px-3.5 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] text-sm focus:bg-white focus:border-[#8C6B53] focus:outline-none transition" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-[#241C17] mb-1.5">טלפון לווטסאפ <span class="text-[#8C6B53]">*</span></label>
+                      <input id="co-phone" type="tel" required value="${esc(savedCust.phone || '')}" placeholder="050-1234567" class="w-full h-11 px-3.5 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] text-sm ltr-num text-right focus:bg-white focus:border-[#8C6B53] focus:outline-none transition" />
+                    </div>
+                  </div>
+
                   <div>
-                    <span class="font-semibold">${esc(product.name)}</span>
-                    <span class="text-xs text-[#6E615B] mr-1">×${qty}</span>
+                    <label class="block text-xs font-bold text-[#241C17] mb-2">אופן קבלה</label>
+                    <div class="space-y-2">
+                      <label class="block cursor-pointer">
+                        <input type="radio" name="fulfillmentChoice" value="pickup1" ${ui.selectedFulfillment === 'pickup1' ? 'checked' : ''} onchange="onFulfillmentChoiceChange('pickup1', ${subtotal}, ${effectiveDelivFee})" class="peer sr-only" />
+                        <div class="p-3 rounded-2xl border border-[#E5DCD0] bg-[#FFFDF9] peer-checked:bg-[#FAF5EE] peer-checked:border-[#8C6B53] peer-checked:ring-1 peer-checked:ring-[#8C6B53] flex items-center justify-between gap-2 transition">
+                          <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-[#4E624A] shrink-0">${ICONS.pin}</span>
+                            <div class="min-w-0">
+                              <div class="text-xs font-bold text-[#241C17] truncate">איסוף עצמי${hasSecondPickup ? ' 1' : ''}: ${esc(cfg.pickup_location)}</div>
+                              <div class="text-[11px] text-[#66584F] truncate">${esc(cfg.pickup_hours)}</div>
+                            </div>
+                          </div>
+                          <span class="text-[11px] font-bold text-[#4E624A] shrink-0">ללא עלות</span>
+                        </div>
+                      </label>
+
+                      ${hasSecondPickup ? `
+                        <label class="block cursor-pointer">
+                          <input type="radio" name="fulfillmentChoice" value="pickup2" ${ui.selectedFulfillment === 'pickup2' ? 'checked' : ''} onchange="onFulfillmentChoiceChange('pickup2', ${subtotal}, ${effectiveDelivFee})" class="peer sr-only" />
+                          <div class="p-3 rounded-2xl border border-[#E5DCD0] bg-[#FFFDF9] peer-checked:bg-[#FAF5EE] peer-checked:border-[#8C6B53] peer-checked:ring-1 peer-checked:ring-[#8C6B53] flex items-center justify-between gap-2 transition">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                              <span class="text-[#4E624A] shrink-0">${ICONS.pin}</span>
+                              <div class="min-w-0">
+                                <div class="text-xs font-bold text-[#241C17] truncate">איסוף עצמי 2: ${esc(cfg.pickup_location_2)}</div>
+                                <div class="text-[11px] text-[#66584F] truncate">${esc(cfg.pickup_hours_2 || cfg.pickup_hours)}</div>
+                              </div>
+                            </div>
+                            <span class="text-[11px] font-bold text-[#4E624A] shrink-0">ללא עלות</span>
+                          </div>
+                        </label>
+                      ` : ''}
+
+                      ${cfg.delivery_enabled ? (delivAllowed ? `
+                        <label class="block cursor-pointer">
+                          <input type="radio" name="fulfillmentChoice" value="delivery" ${ui.selectedFulfillment === 'delivery' ? 'checked' : ''} onchange="onFulfillmentChoiceChange('delivery', ${subtotal}, ${effectiveDelivFee})" class="peer sr-only" />
+                          <div class="p-3 rounded-2xl border border-[#E5DCD0] bg-[#FFFDF9] peer-checked:bg-[#FAF5EE] peer-checked:border-[#8C6B53] peer-checked:ring-1 peer-checked:ring-[#8C6B53] flex items-center justify-between gap-2 transition">
+                            <div class="flex items-center gap-2.5">
+                              <span class="text-[#8C6B53] shrink-0">${ICONS.truck}</span>
+                              <div class="text-xs font-bold text-[#241C17]">משלוח עד הבית</div>
+                            </div>
+                            <span class="text-[11px] font-bold ${effectiveDelivFee === 0 ? 'text-[#4E624A]' : 'text-[#241C17]'} ltr-num">${effectiveDelivFee === 0 ? 'חינם!' : `+${fmtMoney(effectiveDelivFee)}`}</span>
+                          </div>
+                        </label>
+                      ` : `
+                        <div class="p-3 rounded-2xl border border-dashed border-[#D8CDBE] bg-[#FAF5EE]/60 text-[11px] text-[#66584F] flex items-center gap-2">
+                          <span>${ICONS.truck}</span>
+                          <span>משלוח זמין בהזמנה מ-<strong class="text-[#241C17] ltr-num">${fmtMoney(minDeliv)}</strong> ומעלה</span>
+                        </div>
+                      `) : ''}
+                    </div>
+
+                    <div id="co-delivery-box" class="${ui.selectedFulfillment === 'delivery' ? '' : 'hidden'} mt-2.5">
+                      <input id="co-address" type="text" ${ui.selectedFulfillment === 'delivery' ? 'required' : ''} value="${esc(savedCust.address || '')}" placeholder="יישוב, רחוב ומספר בית" class="w-full h-11 px-3.5 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] text-sm focus:bg-white focus:border-[#8C6B53] focus:outline-none transition" />
+                    </div>
                   </div>
-                  <div class="flex items-center gap-2">
-                    <span class="font-bold ltr-num">₪${qty * Number(product.price)}</span>
-                    <button onclick="updateCart('${product.id}', -1)" class="w-6 h-6 rounded-full bg-white border border-[#EAE1DA] text-xs font-bold">-</button>
-                    <button onclick="updateCart('${product.id}', 1)" class="w-6 h-6 rounded-full bg-white border border-[#EAE1DA] text-xs font-bold">+</button>
+
+                  <div>
+                    <label class="block text-xs font-bold text-[#241C17] mb-2">אמצעי תשלום</label>
+                    <div class="grid grid-cols-3 gap-2">
+                      ${[
+                        { v: 'bit', label: 'Bit', icon: ICONS.wallet },
+                        { v: 'paybox', label: 'PayBox', icon: ICONS.wallet },
+                        { v: 'cash', label: 'מזומן', icon: ICONS.banknote }
+                      ].map(pm => `
+                        <label class="cursor-pointer">
+                          <input type="radio" name="paymentMethod" value="${pm.v}" ${ui.selectedPayment === pm.v ? 'checked' : ''} onchange="ui.selectedPayment='${pm.v}'" class="peer sr-only" />
+                          <div class="h-11 rounded-xl border border-[#E5DCD0] bg-[#FFFDF9] peer-checked:bg-[#241C17] peer-checked:border-[#241C17] peer-checked:text-[#F7F3EC] text-[#241C17] flex items-center justify-center gap-1.5 text-xs font-bold transition">
+                            <span>${pm.label}</span>
+                          </div>
+                        </label>
+                      `).join('')}
+                    </div>
                   </div>
-                </div>
-              `).join('')}
-              <div id="checkout-delivery-row" class="hidden flex justify-between text-sm text-[#6E615B] pt-1 border-t border-[#EAE1DA]">
-                <span>דמי משלוח</span>
-                <span class="ltr-num">${effectiveDelivFee === 0 ? 'חינם!' : `₪${effectiveDelivFee}`}</span>
-              </div>
-              <div class="flex justify-between font-extrabold text-base pt-2 border-t border-[#EAE1DA]">
-                <span>סה״כ</span>
-                <span id="checkout-total-display" class="ltr-num">₪${subtotal}</span>
-              </div>
+
+                  <div class="p-3.5 rounded-2xl bg-[#FAF5EE] border border-[#E5DCD0] space-y-2.5">
+                    <label class="flex items-center gap-2.5 text-xs font-bold text-[#241C17] cursor-pointer">
+                      <input id="co-is-gift" type="checkbox" onchange="document.getElementById('co-gift-box').classList.toggle('hidden', !this.checked)" class="w-4 h-4 accent-[#8C6B53] rounded" />
+                      <span class="text-[#8C6B53]">${ICONS.gift}</span>
+                      <span>הזמנה כמתנה (כולל כרטיס ברכה)</span>
+                    </label>
+                    <div id="co-gift-box" class="hidden">
+                      <input id="co-gift-msg" type="text" placeholder="הקדשה קצרה לכרטיס הברכה..." class="w-full h-10 px-3 rounded-xl bg-white border border-[#E5DCD0] text-xs focus:border-[#8C6B53] focus:outline-none" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-bold text-[#241C17] mb-1.5">הערה להזמנה (אופציונלי)</label>
+                    <input id="co-notes" type="text" placeholder="אלרגיות, בקשה מיוחדת, שעה מועדפת..." class="w-full h-11 px-3.5 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] text-sm focus:bg-white focus:border-[#8C6B53] focus:outline-none transition" />
+                  </div>
+
+                  <button id="co-submit-btn" type="submit" class="w-full h-12 rounded-2xl bg-[#241C17] hover:bg-[#3A2E27] text-[#F7F3EC] font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition disabled:opacity-60">
+                    <span>אישור ושריון הזמנה</span>
+                    <span class="opacity-75 ltr-num">• ${fmtMoney(displayTotal)}</span>
+                  </button>
+                </form>
+              `}
             </div>
-
-            <form id="checkout-form" onsubmit="submitOrder(event)" class="space-y-3.5">
-              <div>
-                <label class="block text-xs font-bold mb-1">שם מלא *</label>
-                <input id="co-name" type="text" required value="${esc(savedCust.name || '')}" placeholder="למשל: יעל ישראלי" class="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE1DA] text-sm focus:outline-none focus:border-[#A6958E]" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold mb-1">מספר טלפון (לווטסאפ כשהזמנה מוכנה) *</label>
-                <input id="co-phone" type="tel" required value="${esc(savedCust.phone || '')}" placeholder="050-1234567" class="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE1DA] text-sm ltr-num text-right focus:outline-none focus:border-[#A6958E]" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold mb-1.5">אופן קבלה ומיקום איסוף</label>
-                <div class="grid grid-cols-1 gap-2">
-                  <label class="cursor-pointer">
-                    <input type="radio" name="fulfillmentChoice" value="pickup1" checked onchange="onFulfillmentChoiceChange('pickup1', ${subtotal})" class="peer hidden" />
-                    <div class="p-2.5 rounded-xl border border-[#EAE1DA] text-xs font-semibold peer-checked:bg-[#FBF1EB] peer-checked:border-[#A6958E]">
-                      📍 איסוף: ${esc(cfg.pickup_location)} <span class="font-normal text-[#6E615B]">(${esc(cfg.pickup_hours)})</span>
-                    </div>
-                  </label>
-                  ${(cfg.pickup_location_2 || '').trim() ? `
-                    <label class="cursor-pointer">
-                      <input type="radio" name="fulfillmentChoice" value="pickup2" onchange="onFulfillmentChoiceChange('pickup2', ${subtotal})" class="peer hidden" />
-                      <div class="p-2.5 rounded-xl border border-[#EAE1DA] text-xs font-semibold peer-checked:bg-[#FBF1EB] peer-checked:border-[#A6958E]">
-                        📍 איסוף: ${esc(cfg.pickup_location_2)} <span class="font-normal text-[#6E615B]">(${esc(cfg.pickup_hours_2 || cfg.pickup_hours)})</span>
-                      </div>
-                    </label>
-                  ` : ''}
-                  ${cfg.delivery_enabled ? (delivAllowed ? `
-                    <label class="cursor-pointer">
-                      <input type="radio" name="fulfillmentChoice" value="delivery" onchange="onFulfillmentChoiceChange('delivery', ${subtotal}, ${effectiveDelivFee})" class="peer hidden" />
-                      <div class="p-2.5 rounded-xl border border-[#EAE1DA] text-xs font-semibold peer-checked:bg-[#FBF1EB] peer-checked:border-[#A6958E]">
-                        🚗 משלוח (${effectiveDelivFee === 0 ? 'חינם!' : `<span class="ltr-num">+₪${effectiveDelivFee}</span>`})
-                      </div>
-                    </label>
-                  ` : `
-                    <div class="p-2.5 rounded-xl border border-dashed border-[#EAE1DA] text-xs text-[#6E615B] bg-[#FAF7F4]">
-                      🚗 משלוח זמין בהזמנה מ-<span class="ltr-num font-bold">₪${minDeliv}</span> ומעלה
-                    </div>
-                  `) : ''}
-                </div>
-                <div id="co-delivery-box" class="hidden mt-2">
-                  <input id="co-address" type="text" value="${esc(savedCust.address || '')}" placeholder="כתובת מלאה למשלוח (יישוב, רחוב, בית)" class="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE1DA] text-sm focus:outline-none focus:border-[#A6958E]" />
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold mb-1.5">אמצעי תשלום</label>
-                <div class="grid grid-cols-3 gap-2">
-                  <label class="cursor-pointer">
-                    <input type="radio" name="paymentMethod" value="bit" checked class="peer hidden" />
-                    <div class="p-2.5 rounded-xl border border-[#EAE1DA] text-center text-xs font-bold peer-checked:bg-[#FBF1EB] peer-checked:border-[#A6958E]">Bit</div>
-                  </label>
-                  <label class="cursor-pointer">
-                    <input type="radio" name="paymentMethod" value="paybox" class="peer hidden" />
-                    <div class="p-2.5 rounded-xl border border-[#EAE1DA] text-center text-xs font-bold peer-checked:bg-[#FBF1EB] peer-checked:border-[#A6958E]">PayBox</div>
-                  </label>
-                  <label class="cursor-pointer">
-                    <input type="radio" name="paymentMethod" value="cash" class="peer hidden" />
-                    <div class="p-2.5 rounded-xl border border-[#EAE1DA] text-center text-xs font-bold peer-checked:bg-[#FBF1EB] peer-checked:border-[#A6958E]">מזומן</div>
-                  </label>
-                </div>
-              </div>
-
-              <div class="p-3 rounded-xl bg-[#FAF7F4] border border-[#EAE1DA] space-y-2">
-                <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
-                  <input id="co-is-gift" type="checkbox" onchange="document.getElementById('co-gift-box').classList.toggle('hidden', !this.checked)" class="w-4 h-4 accent-[#A6958E]" />
-                  <span>🎁 זו הזמנה כמתנה (הוסף כרטיס ברכה)</span>
-                </label>
-                <div id="co-gift-box" class="hidden">
-                  <input id="co-gift-msg" type="text" placeholder="הקדשה קצרה לכרטיס הברכה..." class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] text-xs bg-white focus:outline-none focus:border-[#A6958E]" />
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold mb-1">הערה להזמנה (אופציונלי)</label>
-                <input id="co-notes" type="text" placeholder="אלרגיות, בקשה מיוחדת..." class="w-full px-3.5 py-2 rounded-xl border border-[#EAE1DA] text-sm focus:outline-none focus:border-[#A6958E]" />
-              </div>
-
-              <button id="co-submit-btn" type="submit" class="w-full py-3.5 rounded-xl bg-[#A6958E] hover:bg-[#87756E] text-white font-extrabold text-sm shadow-md transition">
-                אישור ושליחת הזמנה
-              </button>
-            </form>
           </div>
         </div>
       `;
@@ -708,11 +1132,24 @@
       if (state.loading) {
         return `
           ${renderCustomerHeader()}
-          <main class="flex-1 flex items-center justify-center p-8 text-sm text-[#6C5D54]">טוען את התפריט השבועי...</main>
+          <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6">${renderSkeletonGrid()}</main>
         `;
       }
+
+      if (state.error) {
+        return `
+          ${renderCustomerHeader()}
+          <main class="flex-1 max-w-md w-full mx-auto px-4 py-20 text-center space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-[#FBECEC] text-[#8B2E2E] flex items-center justify-center mx-auto">${ICONS.alert}</div>
+            <p class="text-sm font-semibold text-[#241C17]">${esc(state.error)}</p>
+            <button onclick="fetchPublicData()" class="px-5 h-10 rounded-full bg-[#241C17] text-[#F7F3EC] text-xs font-bold">נסה שוב</button>
+          </main>
+        `;
+      }
+
       const cfg = state.saleConfig;
       const open = isSaleEffectivelyOpen();
+      const closing = getClosingParts();
       const activeProducts = getActiveProducts();
       const byCategory = ui.selectedCategory === 'הכל'
         ? activeProducts
@@ -722,48 +1159,83 @@
         : byCategory.filter(p => p.kosher === ui.selectedKosher);
       const cartCount = getCartCount();
       const cartSubtotal = getCartSubtotal();
+      const hasSecondPickup = Boolean((cfg.pickup_location_2 || '').trim());
 
       return `
         ${renderCustomerHeader()}
-        <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 pb-28">
-          <section class="bg-[#FCF9F4] rounded-2xl p-5 sm:p-6 border border-[#DFD5C8] shadow-[0_2px_14px_rgba(58,46,40,0.04)] mb-6">
-            <div class="flex flex-wrap items-start justify-between gap-4">
-              <div class="space-y-2">
-                <div class="flex flex-wrap items-center gap-2">
-                  <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold ${open ? 'bg-[#EBF0E8] text-[#45563F] border border-[#CFD9CA]' : 'bg-[#EFE9DF] text-[#6C5D54] border border-[#DFD5C8]'}">
-                    <span class="w-2 h-2 rounded-full ${open ? 'bg-[#5E6F58]' : 'bg-[#9E8B7E]'}"></span>
-                    ${open ? 'המכירה פתוחה להזמנות' : 'המכירה סגורה כרגע'}
-                  </div>
-                  ${open && getClosingBadgeText() ? `
-                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-[#F7EFE7] text-[#7A675C] border border-[#DFD5C8]">
-                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
-                      <span>${esc(getClosingBadgeText())}</span>
-                    </div>
-                  ` : ''}
-                </div>
-                <h2 class="font-serif-he text-2xl sm:text-3xl font-bold text-[#3A2E28] tracking-tight">${esc(cfg.title)}</h2>
-                <div class="flex items-center gap-2 text-[#9E8B7E] pt-0.5">
-                  <span class="h-px w-8 bg-[#DFD5C8]"></span>
-                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21c-4-4-6-7.5-6-11a6 6 0 1112 0c0 3.5-2 7-6 11z"/></svg>
-                  <span class="text-[11px] text-[#6C5D54]">נאפה טרי בהזמנה אישית לסוף השבוע</span>
-                </div>
-              </div>
 
-              <div class="text-xs text-[#6C5D54] bg-[#F5F0E6]/85 px-3.5 py-2.5 rounded-xl border border-[#DFD5C8] space-y-1.5 w-full sm:w-auto">
-                <div class="flex items-center gap-2">
-                  <svg class="w-3.5 h-3.5 text-[#5E6F58] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="3"/></svg>
-                  <span><strong class="text-[#3A2E28]">איסוף${(cfg.pickup_location_2 || '').trim() ? ' 1' : ''}:</strong> ${esc(cfg.pickup_location)} • ${esc(cfg.pickup_hours)}</span>
+        <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-32 space-y-7">
+          <!-- Editorial Hero Card -->
+          <section class="relative bg-[#FFFDF9] rounded-[28px] p-6 sm:p-9 border border-[#E5DCD0] shadow-card overflow-hidden">
+            <div class="absolute -top-24 -left-24 w-64 h-64 rounded-full bg-[#EFE3D5]/45 blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -right-24 w-64 h-64 rounded-full bg-[#ECF1EA]/70 blur-3xl pointer-events-none"></div>
+
+            <div class="relative space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold border ${open ? 'bg-[#ECF1EA] text-[#384B34] border-[#C9D7C5]' : 'bg-[#F2ECE3] text-[#66584F] border-[#E0D6C9]'}">
+                  <span class="w-2 h-2 rounded-full ${open ? 'bg-[#4E624A] status-pulse' : 'bg-[#9A8B7E]'}"></span>
+                  <span>${open ? 'המכירה פתוחה להזמנות' : 'המכירה סגורה כרגע'}</span>
                 </div>
-                ${(cfg.pickup_location_2 || '').trim() ? `
-                  <div class="flex items-center gap-2">
-                    <svg class="w-3.5 h-3.5 text-[#5E6F58] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="3"/></svg>
-                    <span><strong class="text-[#3A2E28]">איסוף 2:</strong> ${esc(cfg.pickup_location_2)} • ${esc(cfg.pickup_hours_2 || cfg.pickup_hours)}</span>
+
+                ${open && closing ? `
+                  <div id="live-closing-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${closing.urgent ? 'bg-[#FDF4E7] text-[#8A5A1A] border-[#EEDAB6]' : 'bg-[#FAF5EE] text-[#66584F] border-[#E5DCD0]'}">
+                    <span>${ICONS.clock}</span>
+                    <span id="live-closing-text" class="tabular-nums">${esc(closing.label)}</span>
                   </div>
                 ` : ''}
+              </div>
+
+              <div class="max-w-2xl space-y-2.5">
+                <h1 class="font-serif-he text-3xl sm:text-[42px] font-bold text-[#241C17] leading-[1.12] tracking-tight">${esc(cfg.title)}</h1>
+                <p class="text-sm sm:text-[15px] text-[#66584F] leading-relaxed flex items-center gap-2">
+                  <span class="text-[#8C6B53] shrink-0">${ICONS.wheat}</span>
+                  <span>נאפה טרי בכמויות קטנות ומוגבלות בהזמנה אישית לסוף השבוע</span>
+                </p>
+              </div>
+
+              <!-- Structured Info Grid -->
+              <div class="grid grid-cols-1 ${hasSecondPickup && cfg.delivery_enabled ? 'sm:grid-cols-3' : (hasSecondPickup || cfg.delivery_enabled ? 'sm:grid-cols-2' : '')} gap-3 pt-5 border-t border-[#EFE9E1]">
+                ${(cfg.pickup_location || '').trim() ? `
+                  <div class="bg-[#FAF5EE]/90 rounded-2xl p-3.5 border border-[#E5DCD0]/80 flex items-start justify-between gap-2">
+                    <div class="flex items-start gap-2.5 min-w-0">
+                      <span class="text-[#4E624A] mt-0.5 shrink-0">${ICONS.pin}</span>
+                      <div class="min-w-0">
+                        <div class="text-xs font-bold text-[#241C17]">איסוף${hasSecondPickup ? ' 1' : ''} • ${esc(cfg.pickup_location)}</div>
+                        <div class="text-[11px] text-[#66584F] mt-0.5">${esc(cfg.pickup_hours)}</div>
+                      </div>
+                    </div>
+                    ${(cfg.pickup_maps_url || '').trim() ? `
+                      <a href="${esc(cfg.pickup_maps_url)}" target="_blank" rel="noopener" aria-label="ניווט לאיסוף 1" class="w-7 h-7 rounded-lg bg-[#FFFDF9] border border-[#E5DCD0] text-[#8C6B53] hover:bg-[#EFE3D5]/70 flex items-center justify-center shrink-0 transition">${ICONS.nav}</a>
+                    ` : ''}
+                  </div>
+                ` : ''}
+
+                ${hasSecondPickup ? `
+                  <div class="bg-[#FAF5EE]/90 rounded-2xl p-3.5 border border-[#E5DCD0]/80 flex items-start justify-between gap-2">
+                    <div class="flex items-start gap-2.5 min-w-0">
+                      <span class="text-[#4E624A] mt-0.5 shrink-0">${ICONS.pin}</span>
+                      <div class="min-w-0">
+                        <div class="text-xs font-bold text-[#241C17]">איסוף 2 • ${esc(cfg.pickup_location_2)}</div>
+                        <div class="text-[11px] text-[#66584F] mt-0.5">${esc(cfg.pickup_hours_2 || cfg.pickup_hours)}</div>
+                      </div>
+                    </div>
+                    ${(cfg.pickup_maps_url_2 || '').trim() ? `
+                      <a href="${esc(cfg.pickup_maps_url_2)}" target="_blank" rel="noopener" aria-label="ניווט לאיסוף 2" class="w-7 h-7 rounded-lg bg-[#FFFDF9] border border-[#E5DCD0] text-[#8C6B53] hover:bg-[#EFE3D5]/70 flex items-center justify-center shrink-0 transition">${ICONS.nav}</a>
+                    ` : ''}
+                  </div>
+                ` : ''}
+
                 ${cfg.delivery_enabled ? `
-                  <div class="flex items-center gap-2">
-                    <svg class="w-3.5 h-3.5 text-[#7A675C] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h11v-7H3v7zm11 0h4l3 3v3h-7v-6zm-9 6a2 2 0 100-4 2 2 0 000 4zm11 0a2 2 0 100-4 2 2 0 000 4z"/></svg>
-                    <span><strong class="text-[#3A2E28]">משלוח זמין</strong> (<span class="ltr-num">₪${cfg.delivery_fee}</span>${cfg.free_delivery_above > 0 ? ` • חינם מעל <span class="ltr-num">₪${cfg.free_delivery_above}</span>` : ''})</span>
+                  <div class="bg-[#FAF5EE]/90 rounded-2xl p-3.5 border border-[#E5DCD0]/80 flex items-start gap-2.5">
+                    <span class="text-[#8C6B53] mt-0.5 shrink-0">${ICONS.truck}</span>
+                    <div>
+                      <div class="text-xs font-bold text-[#241C17]">משלוח זמין (<span class="ltr-num">${fmtMoney(cfg.delivery_fee)}</span>)</div>
+                      <div class="text-[11px] text-[#66584F] mt-0.5">
+                        ${Number(cfg.free_delivery_above || 0) > 0 ? `חינם מעל <span class="ltr-num">${fmtMoney(cfg.free_delivery_above)}</span>` : ''}
+                        ${Number(cfg.free_delivery_above || 0) > 0 && Number(cfg.min_delivery_total || 0) > 0 ? ' • ' : ''}
+                        ${Number(cfg.min_delivery_total || 0) > 0 ? `מינימום <span class="ltr-num">${fmtMoney(cfg.min_delivery_total)}</span>` : (Number(cfg.free_delivery_above || 0) <= 0 ? 'עד הבית באזור החלוקה' : '')}
+                      </div>
+                    </div>
                   </div>
                 ` : ''}
               </div>
@@ -771,77 +1243,96 @@
           </section>
 
           ${!open ? `
-            <section class="bg-[#FCF9F4] rounded-2xl p-8 text-center border border-[#DFD5C8] shadow-sm space-y-4">
-              <div class="w-14 h-14 mx-auto rounded-full bg-[#F7EFE7] border border-[#DFD5C8] flex items-center justify-center text-[#7A675C]">
-                <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <!-- Closed Sale State -->
+            <section class="bg-[#FFFDF9] rounded-[28px] p-10 sm:p-14 text-center border border-[#E5DCD0] shadow-soft space-y-5">
+              <div class="w-16 h-16 mx-auto rounded-2xl bg-[#FAF5EE] border border-[#E5DCD0] flex items-center justify-center text-[#8C6B53]">
+                <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>
               </div>
-              <div>
-                <h3 class="font-serif-he text-xl font-bold mb-2 text-[#3A2E28]">המכירה השבועית אינה פעילה כרגע</h3>
-                <p class="text-sm text-[#6C5D54] max-w-md mx-auto leading-relaxed">${esc(cfg.closed_message)}</p>
+              <div class="max-w-md mx-auto space-y-2">
+                <h2 class="font-serif-he text-2xl font-bold text-[#241C17]">ניפגש במכירה הבאה</h2>
+                <p class="text-sm text-[#66584F] leading-relaxed">${esc(cfg.closed_message)}</p>
               </div>
               ${(cfg.whatsapp_group_url || '').trim() ? `
-                <a href="${esc(cfg.whatsapp_group_url)}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#5E6F58] hover:bg-[#4D5C48] text-white text-sm font-bold shadow-sm transition">
-                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-                  <span>הצטרפו לקבוצת העדכונים למכירה הבאה</span>
+                <a href="${esc(cfg.whatsapp_group_url)}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-6 h-12 rounded-full bg-[#4E624A] hover:bg-[#3F513C] text-white text-sm font-bold shadow-sm transition">
+                  ${ICONS.whatsapp}
+                  <span>הצטרפו לקבוצת העדכונים</span>
                 </a>
               ` : ''}
             </section>
           ` : `
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-3 border-b border-[#DFD5C8]">
-              <div class="flex gap-2 overflow-x-auto pb-1">
-                <button onclick="selectCategory('הכל')" class="px-4 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${ui.selectedCategory === 'הכל' ? 'bg-[#3A2E28] text-[#F5F0E6] shadow-sm' : 'bg-[#FCF9F4] text-[#3A2E28] border border-[#DFD5C8] hover:bg-[#F7EFE7]'}">הכל</button>
+            <!-- Refined Filter Toolbar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5 -mx-1 px-1">
+                <button onclick="selectCategory('הכל')" class="px-4 h-9 rounded-full text-xs font-bold whitespace-nowrap transition shrink-0 ${ui.selectedCategory === 'הכל' ? 'bg-[#241C17] text-[#F7F3EC] shadow-sm' : 'bg-[#FFFDF9] text-[#241C17] border border-[#E5DCD0] hover:bg-[#FAF5EE]'}">הכל</button>
                 ${state.categories.map(cat => `
-                  <button onclick="selectCategory('${esc(cat.id)}')" class="px-4 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${ui.selectedCategory === cat.id ? 'bg-[#3A2E28] text-[#F5F0E6] shadow-sm' : 'bg-[#FCF9F4] text-[#3A2E28] border border-[#DFD5C8] hover:bg-[#F7EFE7]'}">${esc(cat.name)}</button>
+                  <button onclick="selectCategory('${esc(cat.id)}')" class="px-4 h-9 rounded-full text-xs font-bold whitespace-nowrap transition shrink-0 ${ui.selectedCategory === cat.id ? 'bg-[#241C17] text-[#F7F3EC] shadow-sm' : 'bg-[#FFFDF9] text-[#241C17] border border-[#E5DCD0] hover:bg-[#FAF5EE]'}">${esc(cat.name)}</button>
                 `).join('')}
               </div>
-              <div class="flex items-center gap-1 bg-[#FCF9F4] p-1 rounded-xl border border-[#DFD5C8]">
+
+              <div class="inline-flex self-start sm:self-auto items-center bg-[#FFFDF9] p-1 rounded-full border border-[#E5DCD0] shrink-0">
                 ${['הכל', 'חלבי', 'פרווה'].map(k => `
-                  <button onclick="selectKosher('${k}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${ui.selectedKosher === k ? 'bg-[#5E6F58] text-white' : 'text-[#6C5D54] hover:text-[#3A2E28]'}">${k}</button>
+                  <button onclick="selectKosher('${k}')" class="px-3.5 h-7 rounded-full text-[11px] font-bold transition ${ui.selectedKosher === k ? 'bg-[#4E624A] text-white shadow-sm' : 'text-[#66584F] hover:text-[#241C17]'}">${k}</button>
                 `).join('')}
               </div>
             </div>
 
+            <!-- Menu Grid -->
             ${filtered.length === 0 ? `
-              <div class="bg-[#FCF9F4] rounded-2xl p-8 text-center border border-[#DFD5C8] text-sm text-[#6C5D54]">אין מוצרים התואמים לסינון זה השבוע.</div>
+              <div class="bg-[#FFFDF9] rounded-3xl p-12 text-center border border-[#E5DCD0] space-y-2">
+                <p class="font-serif-he text-lg font-bold text-[#241C17]">אין מאפים התואמים לסינון שבחרתם</p>
+                <p class="text-xs text-[#66584F]">נסו לבחור קטגוריה אחרת או לעבור לתצוגת הכל.</p>
+                <button onclick="ui.selectedCategory='הכל'; ui.selectedKosher='הכל'; render();" class="mt-2 px-4 h-9 rounded-full bg-[#FAF5EE] border border-[#E5DCD0] text-xs font-bold text-[#241C17]">איפוס סינון</button>
+              </div>
             ` : `
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                ${filtered.map(prod => {
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                ${filtered.map((prod, idx) => {
                   const rem = getRemaining(prod);
                   const soldOut = rem <= 0;
                   const inCart = ui.cart[prod.id] || 0;
+                  const delay = Math.min(idx * 45, 280);
                   return `
-                    <article class="bg-[#FCF9F4] rounded-2xl overflow-hidden border border-[#DFD5C8] shadow-[0_2px_10px_rgba(58,46,40,0.03)] flex flex-col ${soldOut ? 'opacity-75' : ''}">
-                      <div onclick="openQuickView('${esc(prod.id)}')" class="p-2 pb-0 cursor-pointer group">
-                        <div class="relative aspect-[4/3] bg-[#EFE9DF] rounded-xl overflow-hidden border border-[#E6DDD0]">
-                          <img src="${esc(prod.image_url)}" alt="${esc(prod.name)}" class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300 ${soldOut ? 'grayscale-[40%]' : ''}" />
-                          <div class="absolute top-2.5 right-2.5 flex flex-wrap gap-1.5">
-                            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold shadow-sm border ${soldOut ? 'bg-[#3A2E28] text-[#F5F0E6] border-[#3A2E28]' : 'bg-[#EBF0E8]/95 text-[#45563F] border-[#CFD9CA]'}">
-                              ${soldOut ? 'אזל מהמלאי' : 'במלאי'}
-                            </span>
-                            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#FCF9F4]/95 text-[#5C4D44] border border-[#DFD5C8] shadow-sm">${esc(prod.kosher)}</span>
-                            ${(prod.badge || '').trim() ? `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#3A2E28] text-[#F5F0E6] shadow-sm">${esc(prod.badge)}</span>` : ''}
-                          </div>
+                    <article style="animation-delay:${delay}ms" class="product-card bg-[#FFFDF9] rounded-[24px] overflow-hidden border border-[#E5DCD0] shadow-soft flex flex-col ${soldOut ? 'opacity-80' : ''}">
+                      <div onclick="openQuickView('${esc(prod.id)}')" class="relative aspect-[4/3] bg-[#EFE9DF] overflow-hidden cursor-pointer group">
+                        <img src="${esc(prod.image_url)}" alt="${esc(prod.name)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.04] transition duration-500 ease-out ${soldOut ? 'grayscale-[45%]' : ''}" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#241C17]/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none"></div>
+
+                        <div class="absolute top-3 right-3 flex flex-wrap gap-1.5">
+                          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shadow-sm backdrop-blur-sm border ${soldOut ? 'bg-[#241C17]/90 text-[#F7F3EC] border-[#241C17]' : 'bg-[#ECF1EA]/95 text-[#384B34] border-[#C9D7C5]'}">
+                            ${soldOut ? 'אזל מהמלאי' : 'במלאי'}
+                          </span>
+                          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FFFDF9]/92 text-[#4D3F36] border border-[#E5DCD0]/80 backdrop-blur-sm shadow-sm">${esc(prod.kosher)}</span>
                         </div>
+
+                        ${(prod.badge || '').trim() ? `
+                          <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#8C6B53] text-white shadow-sm">${esc(prod.badge)}</span>
+                        ` : ''}
                       </div>
-                      <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-                        <div>
-                          <div class="flex items-start justify-between gap-2 mb-1.5">
-                            <h3 onclick="openQuickView('${esc(prod.id)}')" class="font-serif-he font-bold text-lg leading-snug text-[#3A2E28] cursor-pointer hover:text-[#7A675C] transition">${esc(prod.name)}</h3>
-                            <span class="font-bold text-base text-[#7A675C] whitespace-nowrap ltr-num">₪${prod.price}</span>
+
+                      <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+                        <div onclick="openQuickView('${esc(prod.id)}')" class="cursor-pointer space-y-1.5">
+                          <div class="flex items-baseline justify-between gap-2.5">
+                            <h3 class="font-serif-he text-[21px] font-bold text-[#241C17] leading-snug hover:text-[#8C6B53] transition">${esc(prod.name)}</h3>
+                            <span class="font-serif-he text-xl font-bold text-[#8C6B53] ltr-num shrink-0">${fmtMoney(prod.price)}</span>
                           </div>
-                          <p class="text-xs text-[#6C5D54] leading-relaxed">${esc(prod.description)}</p>
+                          ${(prod.description || '').trim() ? `
+                            <p class="text-[13px] text-[#66584F] leading-relaxed line-clamp-2">${esc(prod.description)}</p>
+                          ` : ''}
                         </div>
+
                         <div>
                           ${soldOut ? `
-                            <button disabled class="w-full py-2.5 rounded-xl bg-[#EFE9DF] text-[#9E8B7E] font-bold text-xs cursor-not-allowed border border-[#DFD5C8]">אזל מהמלאי</button>
+                            <button disabled class="w-full h-11 rounded-2xl bg-[#F2ECE3] text-[#9A8B7E] font-bold text-xs border border-[#E5DCD0] cursor-not-allowed">אזל מהמלאי</button>
                           ` : inCart > 0 ? `
-                            <div class="flex items-center justify-between bg-[#F7EFE7] rounded-xl p-1.5 border border-[#DFD5C8]">
-                              <button onclick="updateCart('${prod.id}', -1)" class="w-9 h-9 rounded-lg bg-[#FCF9F4] text-[#3A2E28] font-bold border border-[#DFD5C8]">-</button>
-                              <span class="text-sm font-bold text-[#3A2E28]">${inCart} בסל</span>
-                              <button onclick="updateCart('${prod.id}', 1)" class="w-9 h-9 rounded-lg bg-[#5E6F58] text-white font-bold shadow-sm">+</button>
+                            <div class="flex items-center justify-between bg-[#FAF5EE] rounded-2xl p-1 border border-[#E5DCD0]">
+                              <button onclick="updateCart('${esc(prod.id)}', -1)" aria-label="הסר יחידה" class="w-9 h-9 rounded-xl bg-[#FFFDF9] hover:bg-[#EFE3D5]/70 text-[#241C17] flex items-center justify-center border border-[#E5DCD0] transition">${ICONS.minus}</button>
+                              <span class="text-sm font-extrabold text-[#241C17]"><span class="ltr-num">${inCart}</span> בסל</span>
+                              <button onclick="updateCart('${esc(prod.id)}', 1)" aria-label="הוסף יחידה" class="w-9 h-9 rounded-xl bg-[#4E624A] hover:bg-[#3F513C] text-white flex items-center justify-center shadow-sm transition">${ICONS.plus}</button>
                             </div>
                           ` : `
-                            <button onclick="updateCart('${prod.id}', 1)" class="w-full py-2.5 rounded-xl bg-[#9E8B7E] hover:bg-[#7A675C] text-white font-bold text-xs transition shadow-sm">הוסף להזמנה</button>
+                            <button onclick="updateCart('${esc(prod.id)}', 1)" class="w-full h-11 rounded-2xl bg-[#241C17] hover:bg-[#3A2E27] text-[#F7F3EC] font-bold text-xs tracking-wide flex items-center justify-center gap-1.5 shadow-sm transition active:scale-[0.98]">
+                              <span>${ICONS.plus}</span>
+                              <span>הוסף להזמנה</span>
+                            </button>
                           `}
                         </div>
                       </div>
@@ -853,27 +1344,39 @@
           `}
         </main>
 
+        <!-- Floating Cart Pill -->
         ${cartCount > 0 && open ? `
-          <div class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-md z-40">
-            <button onclick="openCheckout()" class="w-full bg-[#3A2E28] text-[#F5F0E6] rounded-2xl px-5 py-3.5 shadow-xl border border-[#6C5D54]/40 flex items-center justify-between hover:opacity-95 transition">
-              <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-lg bg-[#EBD8C8] text-[#3A2E28] text-xs font-extrabold flex items-center justify-center">${cartCount}</span>
-                <span class="font-bold text-sm">המשך לביצוע הזמנה</span>
+          <div class="fixed bottom-5 left-1/2 -translate-x-1/2 w-[92%] max-w-md z-40">
+            <button onclick="openCheckout()" class="w-full h-14 bg-[#241C17] hover:bg-[#332821] text-[#F7F3EC] rounded-2xl px-4 shadow-float border border-[#5A493D]/40 flex items-center justify-between transition active:scale-[0.985]">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-[#EFE3D5] text-[#241C17] text-xs font-extrabold flex items-center justify-center tabular-nums">${cartCount}</span>
+                <div class="text-right leading-tight">
+                  <div class="font-bold text-sm">המשך לסיום הזמנה</div>
+                  <div class="text-[11px] text-[#D8CDBE]">איסוף או משלוח לבחירה</div>
+                </div>
               </div>
-              <span class="font-extrabold text-base ltr-num">₪${cartSubtotal}</span>
+              <div class="flex items-center gap-2">
+                <span class="font-serif-he font-bold text-xl ltr-num">${fmtMoney(cartSubtotal)}</span>
+                <span class="opacity-70">${ICONS.arrowLeft}</span>
+              </div>
             </button>
           </div>
         ` : ''}
 
         ${ui.adminAuthed ? `
-          <div class="fixed top-20 left-4 z-40">
-            <button onclick="returnToAdmin()" class="px-3.5 py-2 rounded-xl bg-[#3A2E28] text-[#F5F0E6] text-xs font-bold shadow-lg border border-[#DFD5C8]">
-              חזרה למצב מנהל
+          <div class="fixed bottom-5 right-4 z-40">
+            <button onclick="returnToAdmin()" class="inline-flex items-center gap-1.5 px-4 h-10 rounded-full bg-[#241C17] text-[#F7F3EC] text-xs font-bold shadow-float border border-[#5A493D]/40">
+              <span>${ICONS.shield}</span>
+              <span>חזרה לניהול</span>
             </button>
           </div>
         ` : ''}
-        <footer class="py-5 text-center text-xs text-[#6C5D54] border-t border-[#DFD5C8] bg-[#FCF9F4]/70 mt-auto">
-          <span class="font-serif-he text-sm text-[#3A2E28]">${esc(cfg.business_name)}</span> • <span>קונדיטוריה ביתית</span>
+
+        <footer class="mt-auto border-t border-[#E5DCD0] bg-[#FFFDF9]/75 py-7 text-center">
+          <div class="max-w-4xl mx-auto px-4 space-y-1">
+            <div class="font-editorial text-xl font-semibold text-[#241C17]">${esc(cfg.business_name)}</div>
+            <div class="text-[11px] text-[#66584F]">קונדיטוריה ביתית • כל המאפים נאפים באהבה מחומרי גלם איכותיים</div>
+          </div>
         </footer>
 
         ${renderQuickViewModal()}
@@ -883,28 +1386,36 @@
       `;
     }
 
-    // ==============================
-    // ADMIN VIEWS
-    // ==============================
+    // =========================================================================
+    // ADMIN DASHBOARD (Unified Luxury Bakery Aesthetic)
+    // =========================================================================
     function renderAdminLogin() {
       const cfg = state.saleConfig;
       return `
-        <div class="min-h-screen flex items-center justify-center p-4 bg-[#FAF7F4]">
-          <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-lg border border-[#EAE1DA] text-center space-y-4">
-            <img src="${esc(cfg.logo_url)}" alt="${esc(cfg.business_name)}" class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-[#F2DDD0]" />
+        <div class="min-h-screen flex items-center justify-center p-4">
+          <div class="bg-[#FFFDF9] rounded-[28px] max-w-sm w-full p-7 shadow-card border border-[#E5DCD0] text-center space-y-5">
+            <img src="${esc(cfg.logo_url)}" alt="${esc(cfg.business_name)}" class="w-16 h-16 rounded-full mx-auto object-cover border border-[#E5DCD0] ring-4 ring-[#FAF5EE]" />
             <div>
-              <h1 class="text-xl font-extrabold">כניסת מנהל</h1>
-              <p class="text-xs text-[#6E615B] mt-1">התחברות חד-פעמית לאחד משני המכשירים המורשים</p>
+              <div class="font-editorial text-2xl font-semibold text-[#241C17]">${esc(cfg.business_name)}</div>
+              <h1 class="text-sm font-bold text-[#66584F] mt-1">כניסה למערכת הניהול</h1>
             </div>
-            <form onsubmit="handleAdminPasswordLogin(event)" class="space-y-3">
-              <input id="admin-email-input" type="email" required placeholder="name@gmail.com" class="w-full px-4 py-3 rounded-xl border border-[#EAE1DA] text-center text-sm ltr-num focus:outline-none focus:border-[#A6958E]" />
-              <div class="relative">
-                <input id="admin-pass-input" type="password" required placeholder="סיסמה" class="w-full px-4 py-3 rounded-xl border border-[#EAE1DA] text-center text-sm ltr-num focus:outline-none focus:border-[#A6958E]" />
-                <button type="button" onclick="const inp=document.getElementById('admin-pass-input'); inp.type=inp.type==='password'?'text':'password';" class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[#6E615B]">👁️</button>
+            <form onsubmit="handleAdminPasswordLogin(event)" class="space-y-3 text-right">
+              <div>
+                <label class="block text-[11px] font-bold text-[#66584F] mb-1">אימייל מורשה</label>
+                <input id="admin-email-input" type="email" required placeholder="name@gmail.com" class="w-full h-11 px-4 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] text-sm ltr-num text-center focus:bg-white focus:border-[#8C6B53] focus:outline-none" />
               </div>
-              <button id="admin-login-btn" type="submit" class="w-full py-3 rounded-xl bg-[#3D322E] text-white font-bold text-sm">התחבר לניהול</button>
+              <div>
+                <label class="block text-[11px] font-bold text-[#66584F] mb-1">סיסמה</label>
+                <div class="relative">
+                  <input id="admin-pass-input" type="${ui.adminPassVisible ? 'text' : 'password'}" required placeholder="••••••••" class="w-full h-11 px-10 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] text-sm ltr-num text-center focus:bg-white focus:border-[#8C6B53] focus:outline-none" />
+                  <button type="button" aria-label="הצג או הסתר סיסמה" onclick="toggleAdminPass()" class="absolute left-3 top-1/2 -translate-y-1/2 text-[#66584F] hover:text-[#241C17]">
+                    ${ui.adminPassVisible ? ICONS.eyeOff : ICONS.eye}
+                  </button>
+                </div>
+              </div>
+              <button id="admin-login-btn" type="submit" class="w-full h-11 rounded-2xl bg-[#241C17] hover:bg-[#3A2E27] text-[#F7F3EC] font-bold text-sm shadow-sm transition mt-2">התחבר לניהול</button>
             </form>
-            <button onclick="switchToStore()" class="block mx-auto text-xs text-[#6E615B] underline pt-1">חזרה לתצוגת לקוח</button>
+            <button onclick="switchToStore()" class="text-xs text-[#8C6B53] hover:text-[#241C17] font-semibold transition">חזרה לתצוגת הלקוחות</button>
           </div>
         </div>
       `;
@@ -912,13 +1423,14 @@
 
     function renderAdminOrdersTab() {
       const activeOrders = state.orders.filter(o => o.status !== 'בוטלה' && o.status !== 'נאסף');
+      const validOrders = state.orders.filter(o => o.status !== 'בוטלה');
       const prepMap = {};
       for (const ord of activeOrders) {
         for (const it of (ord.items || [])) {
           prepMap[it.name] = (prepMap[it.name] || 0) + it.qty;
         }
       }
-      const prepEntries = Object.entries(prepMap);
+      const prepEntries = Object.entries(prepMap).sort((a, b) => b[1] - a[1]);
       const statuses = ['הכל', 'חדשה', 'שולם', 'מוכן לאיסוף', 'נאסף', 'בוטלה'];
       const filteredOrders = ui.orderStatusFilter === 'הכל'
         ? state.orders
@@ -933,83 +1445,138 @@
         .reduce((s, o) => s + Number(o.total || 0), 0);
       const pct = expenses > 0 ? Math.min(100, Math.round((paidRev / expenses) * 100)) : (paidRev > 0 ? 100 : 0);
       const diff = paidRev - expenses;
+      const openDeliveries = activeOrders.filter(o => o.fulfillment === 'delivery').length;
 
       return `
         <div class="space-y-5">
-          <!-- Expense & Break-Even Tracker -->
-          <section class="bg-white rounded-2xl p-4 border border-[#EAE1DA] shadow-sm space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm font-extrabold">💰 מעקב הוצאות וכיסוי עלויות למכירה זו</h3>
-              <div class="flex items-center gap-2 text-xs">
-                <label class="font-bold text-[#6E615B]">הוצאות למכירה (₪):</label>
-                <input type="number" min="0" value="${expenses}" onchange="updateSaleField('weekly_expenses', Number(this.value))" class="w-24 px-2.5 py-1 rounded-lg border border-[#EAE1DA] text-center font-bold ltr-num" />
-              </div>
+          <!-- KPI Strip -->
+          <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-[#FFFDF9] rounded-2xl p-4 border border-[#E5DCD0] shadow-soft">
+              <div class="text-[11px] font-semibold text-[#66584F]">שולם בפועל</div>
+              <div class="font-serif-he text-2xl font-bold text-[#241C17] mt-1 ltr-num">${fmtMoney(paidRev)}</div>
+              ${pendingRev > 0 ? `<div class="text-[11px] text-[#8A5A1A] mt-0.5">+ <span class="ltr-num">${fmtMoney(pendingRev)}</span> ממתין</div>` : `<div class="text-[11px] text-[#4E624A] mt-0.5">הכל שולם</div>`}
             </div>
-            <div class="w-full h-3 bg-[#FAF7F4] rounded-full overflow-hidden border border-[#EAE1DA]">
-              <div class="h-full transition-all duration-300 ${diff >= 0 ? 'bg-emerald-500' : 'bg-[#A6958E]'}" style="width: ${pct}%"></div>
+            <div class="bg-[#FFFDF9] rounded-2xl p-4 border border-[#E5DCD0] shadow-soft">
+              <div class="text-[11px] font-semibold text-[#66584F]">הזמנות פעילות</div>
+              <div class="font-serif-he text-2xl font-bold text-[#241C17] mt-1 tabular-nums">${activeOrders.length}</div>
+              <div class="text-[11px] text-[#66584F] mt-0.5">מתוך ${validOrders.length} תקפות</div>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div>
-                <span class="font-bold text-[#3D322E]">שולם בפועל: <span class="ltr-num">₪${paidRev}</span></span>
-                ${pendingRev > 0 ? `<span class="text-[#6E615B] mr-2">(ועוד <span class="ltr-num">₪${pendingRev}</span> ממתין לתשלום)</span>` : ''}
-              </div>
-              <div class="font-extrabold ${diff >= 0 ? 'text-emerald-700' : 'text-[#87756E]'}">
-                ${expenses <= 0 ? 'הזן סכום הוצאות לחישוב כיסוי' : diff >= 0 ? `כיסית 100%! רווח נקי: ₪${diff} 🎉` : `כוסו ${pct}% • נותר לכסות: ₪${Math.abs(diff)}`}
-              </div>
+            <div class="bg-[#FFFDF9] rounded-2xl p-4 border border-[#E5DCD0] shadow-soft">
+              <div class="text-[11px] font-semibold text-[#66584F]">משלוחים פתוחים</div>
+              <div class="font-serif-he text-2xl font-bold text-[#241C17] mt-1 tabular-nums">${openDeliveries}</div>
+              <div class="text-[11px] text-[#66584F] mt-0.5">${activeOrders.length - openDeliveries} לאיסוף עצמי</div>
+            </div>
+            <div class="bg-[#FFFDF9] rounded-2xl p-4 border border-[#E5DCD0] shadow-soft">
+              <div class="text-[11px] font-semibold text-[#66584F]">רווח / כיסוי</div>
+              <div class="font-serif-he text-2xl font-bold mt-1 ltr-num ${diff >= 0 ? 'text-[#4E624A]' : 'text-[#8C6B53]'}">${expenses > 0 ? fmtMoney(diff) : '—'}</div>
+              <div class="text-[11px] text-[#66584F] mt-0.5">${expenses > 0 ? (diff >= 0 ? 'מעל נקודת האיזון' : `${pct}% כוסו`) : 'הזן הוצאות למטה'}</div>
             </div>
           </section>
 
-          <section class="bg-white rounded-2xl p-4 border border-[#EAE1DA] shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-              <h3 class="text-sm font-extrabold">👩‍🍳 סיכום הכנה למטבח (הזמנות פעילות)</h3>
-              <div class="flex gap-1.5">
-                <button onclick="copyKitchenSummary()" class="px-2.5 py-1.5 rounded-lg bg-[#FAF7F4] border border-[#EAE1DA] text-[11px] font-bold hover:bg-[#F2DDD0]">📋 העתק הכנה</button>
-                <button onclick="copyDeliveryList()" class="px-2.5 py-1.5 rounded-lg bg-[#FAF7F4] border border-[#EAE1DA] text-[11px] font-bold hover:bg-[#F2DDD0]">🚗 העתק משלוחים</button>
+          <!-- Break-Even Tracker -->
+          <section class="bg-[#FFFDF9] rounded-2xl p-4 sm:p-5 border border-[#E5DCD0] shadow-soft space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-[#241C17]">נקודת איזון והוצאות השבוע</h3>
+                <p class="text-[11px] text-[#66584F]">חישוב אוטומטי מול ההכנסות ששולמו</p>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <label class="font-semibold text-[#66584F]">הוצאות (₪):</label>
+                <input type="number" min="0" value="${expenses}" onchange="updateSaleField('weekly_expenses', Number(this.value))" class="w-24 h-9 px-2.5 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] text-center font-bold ltr-num focus:bg-white focus:border-[#8C6B53] focus:outline-none" />
               </div>
             </div>
-            ${prepEntries.length === 0 ? `<p class="text-xs text-[#6E615B]">אין כרגע פריטים פתוחים להכנה.</p>` : `
-              <div class="flex flex-wrap gap-2">
+            <div class="w-full h-2.5 bg-[#EFE9DF] rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500 ${diff >= 0 ? 'bg-[#4E624A]' : 'bg-[#8C6B53]'}" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-[#66584F]">שולם: <strong class="text-[#241C17] ltr-num">${fmtMoney(paidRev)}</strong> / הוצאות: <strong class="text-[#241C17] ltr-num">${fmtMoney(expenses)}</strong></span>
+              <span class="font-bold ${diff >= 0 ? 'text-[#4E624A]' : 'text-[#8C6B53]'}">
+                ${expenses <= 0 ? 'הזן סכום הוצאות למעקב' : diff >= 0 ? `רווח נקי: ${fmtMoney(diff)}` : `נותר לכסות: ${fmtMoney(Math.abs(diff))}`}
+              </span>
+            </div>
+          </section>
+
+          <!-- Kitchen Prep Summary -->
+          <section class="bg-[#FFFDF9] rounded-2xl p-4 sm:p-5 border border-[#E5DCD0] shadow-soft space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-[#241C17] flex items-center gap-2">
+                <span class="text-[#8C6B53]">${ICONS.chef}</span>
+                <span>סיכום הכנה למטבח</span>
+              </h3>
+              <div class="flex gap-2">
+                <button onclick="copyKitchenSummary()" class="inline-flex items-center gap-1.5 px-3 h-8 rounded-xl bg-[#FAF5EE] hover:bg-[#EFE3D5] border border-[#E5DCD0] text-[11px] font-bold text-[#241C17] transition">${ICONS.copy}<span>העתק הכנה</span></button>
+                <button onclick="copyDeliveryList()" class="inline-flex items-center gap-1.5 px-3 h-8 rounded-xl bg-[#FAF5EE] hover:bg-[#EFE3D5] border border-[#E5DCD0] text-[11px] font-bold text-[#241C17] transition">${ICONS.truck}<span>העתק משלוחים</span></button>
+              </div>
+            </div>
+            ${prepEntries.length === 0 ? `<p class="text-xs text-[#66584F]">אין כרגע פריטים פתוחים להכנה.</p>` : `
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                 ${prepEntries.map(([name, qty]) => `
-                  <div class="px-3 py-1.5 rounded-xl bg-[#FBF1EB] border border-[#F2DDD0] text-xs font-bold">
-                    <span class="text-[#87756E] ltr-num">${qty}×</span> ${esc(name)}
+                  <div class="px-3 py-2 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] flex items-center justify-between gap-2 text-xs">
+                    <span class="font-semibold text-[#241C17] truncate">${esc(name)}</span>
+                    <span class="px-2 py-0.5 rounded-lg bg-[#241C17] text-[#F7F3EC] font-bold ltr-num shrink-0">${qty}×</span>
                   </div>
                 `).join('')}
               </div>
             `}
           </section>
 
-          <div class="flex gap-2 overflow-x-auto pb-1">
-            ${statuses.map(st => `
-              <button onclick="setOrderFilter('${st}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${ui.orderStatusFilter === st ? 'bg-[#3D322E] text-white' : 'bg-white border border-[#EAE1DA] text-[#3D322E]'}">${st}</button>
-            `).join('')}
+          <!-- Filter Pills -->
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${statuses.map(st => {
+              const count = st === 'הכל' ? state.orders.length : state.orders.filter(o => o.status === st).length;
+              return `
+                <button onclick="setOrderFilter('${st}')" class="px-3.5 h-9 rounded-full text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 shrink-0 ${ui.orderStatusFilter === st ? 'bg-[#241C17] text-[#F7F3EC]' : 'bg-[#FFFDF9] border border-[#E5DCD0] text-[#241C17] hover:bg-[#FAF5EE]'}">
+                  <span>${st}</span>
+                  <span class="text-[10px] opacity-70 tabular-nums">(${count})</span>
+                </button>
+              `;
+            }).join('')}
           </div>
 
+          <!-- Orders List -->
           <div class="space-y-3">
-            ${filteredOrders.length === 0 ? `<div class="bg-white rounded-2xl p-6 text-center text-xs text-[#6E615B] border border-[#EAE1DA]">אין הזמנות בסטטוס זה.</div>` : filteredOrders.map(ord => `
-              <div class="bg-white rounded-2xl p-4 border border-[#EAE1DA] shadow-sm space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <span class="font-extrabold text-sm">${esc(ord.customer_name)}</span>
-                    <span class="text-xs text-[#6E615B] mr-2 ltr-num">${esc(ord.customer_phone)}</span>
-                    <span class="text-[11px] bg-[#FAF7F4] px-2 py-0.5 rounded-md border border-[#EAE1DA] mr-1 ltr-num">${esc(ord.id)}</span>
+            ${filteredOrders.length === 0 ? `
+              <div class="bg-[#FFFDF9] rounded-2xl p-10 text-center text-xs text-[#66584F] border border-[#E5DCD0]">אין הזמנות בסטטוס זה כרגע.</div>
+            ` : filteredOrders.map(ord => `
+              <div class="bg-[#FFFDF9] rounded-2xl p-4 sm:p-5 border border-[#E5DCD0] border-r-4 ${getStatusBorderAccent(ord.status)} shadow-soft space-y-3.5">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-bold text-base text-[#241C17]">${esc(ord.customer_name)}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${getStatusBadgeClasses(ord.status)}">${esc(ord.status)}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5 text-[11px] text-[#66584F]">
+                      <a href="tel:${esc(ord.customer_phone)}" class="inline-flex items-center gap-1 hover:text-[#241C17] ltr-num">${ICONS.phone}<span>${esc(ord.customer_phone)}</span></a>
+                      <span>•</span>
+                      <span class="ltr-num font-semibold">${esc(ord.id)}</span>
+                      ${ord.created_at ? `<span>•</span><span class="ltr-num">${formatShortDate(ord.created_at)} ${formatTime(ord.created_at)}</span>` : ''}
+                    </div>
                   </div>
-                  <span class="font-extrabold text-sm text-[#87756E] ltr-num">₪${ord.total}</span>
+                  <div class="font-serif-he text-xl font-bold text-[#241C17] ltr-num">${fmtMoney(ord.total)}</div>
                 </div>
-                <div class="text-xs text-[#6E615B] space-y-1 bg-[#FAF7F4] p-2.5 rounded-xl border border-[#EAE1DA]">
-                  ${(ord.items || []).map(it => `<div>• ${it.qty}× ${esc(it.name)} (<span class="ltr-num">₪${it.qty * it.price}</span>)</div>`).join('')}
-                  <div class="pt-1 border-t border-[#EAE1DA] flex flex-wrap gap-3 text-[11px]">
-                    <span><strong>קבלה:</strong> ${ord.fulfillment === 'pickup' ? `איסוף (${esc(ord.pickup_location || state.saleConfig.pickup_location)})` : `משלוח (${esc(ord.delivery_address)})`}</span>
-                    <span><strong>תשלום:</strong> ${ord.payment_method === 'bit' ? 'Bit' : ord.payment_method === 'paybox' ? 'PayBox' : 'מזומן'}</span>
+
+                <div class="text-xs text-[#66584F] space-y-1.5 bg-[#FAF5EE] p-3.5 rounded-xl border border-[#E5DCD0]">
+                  ${(ord.items || []).map(it => `
+                    <div class="flex justify-between">
+                      <span class="text-[#241C17]"><strong class="text-[#8C6B53] ltr-num">${it.qty}×</strong> ${esc(it.name)}</span>
+                      <span class="ltr-num">${fmtMoney(it.qty * it.price)}</span>
+                    </div>
+                  `).join('')}
+                  <div class="pt-2 mt-1 border-t border-[#E5DCD0] flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
+                    <span><strong class="text-[#241C17]">קבלה:</strong> ${ord.fulfillment === 'pickup' ? `איסוף (${esc(ord.pickup_location || state.saleConfig.pickup_location)})` : `משלוח (${esc(ord.delivery_address)})`}</span>
+                    <span><strong class="text-[#241C17]">תשלום:</strong> ${ord.payment_method === 'bit' ? 'Bit' : ord.payment_method === 'paybox' ? 'PayBox' : 'מזומן'}</span>
                   </div>
-                  ${ord.is_gift ? `<div class="text-[11px] text-[#87756E] font-bold">🎁 מתנה${ord.gift_message ? `: "${esc(ord.gift_message)}"` : ''}</div>` : ''}
-                  ${ord.notes ? `<div class="text-[11px] text-[#3D322E]"><strong>הערה:</strong> ${esc(ord.notes)}</div>` : ''}
+                  ${ord.is_gift ? `<div class="inline-flex items-center gap-1.5 text-[11px] text-[#8C6B53] font-bold pt-1">${ICONS.gift}<span>מתנה${ord.gift_message ? `: "${esc(ord.gift_message)}"` : ''}</span></div>` : ''}
+                  ${ord.notes ? `<div class="text-[11px] text-[#241C17] pt-1"><strong class="text-[#8C6B53]">הערה:</strong> ${esc(ord.notes)}</div>` : ''}
                 </div>
+
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <select onchange="changeOrderStatus('${ord.id}', this.value)" class="px-3 py-2 rounded-xl border border-[#EAE1DA] text-xs font-bold bg-white">
+                  <select onchange="changeOrderStatus('${esc(ord.id)}', this.value)" class="h-10 px-3 rounded-xl border border-[#E5DCD0] text-xs font-bold bg-[#FFFDF9] text-[#241C17] focus:border-[#8C6B53] focus:outline-none">
                     ${['חדשה', 'שולם', 'מוכן לאיסוף', 'נאסף', 'בוטלה'].map(st => `<option value="${st}" ${ord.status === st ? 'selected' : ''}>סטטוס: ${st}</option>`).join('')}
                   </select>
-                  <a href="${buildWhatsAppReadyUrl(ord)}" target="_blank" rel="noopener" onclick="markReadyOnWa('${ord.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
-                    💬 שלח מוכן בווטסאפ
+                  <a href="${buildWhatsAppReadyUrl(ord)}" target="_blank" rel="noopener" onclick="markReadyOnWa('${esc(ord.id)}')" class="inline-flex items-center gap-1.5 px-4 h-10 rounded-xl bg-[#4E624A] hover:bg-[#3F513C] text-white text-xs font-bold shadow-sm transition">
+                    ${ICONS.whatsapp}
+                    <span>שלח "מוכן" בווטסאפ</span>
                   </a>
                 </div>
               </div>
@@ -1023,89 +1590,127 @@
       const cfg = state.saleConfig;
       return `
         <div class="space-y-5">
-          <section class="bg-white rounded-2xl p-4 border border-[#EAE1DA] shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 class="text-base font-extrabold">הגדרות המכירה השבועית</h3>
-                <p class="text-xs text-[#6E615B]">שליטה בפתיחה/סגירה, מיקום איסוף ומשלוח</p>
+          <!-- Sale Status Banner -->
+          <section class="bg-[#FFFDF9] rounded-2xl p-5 border border-[#E5DCD0] shadow-soft flex flex-wrap items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${cfg.is_open ? 'bg-[#4E624A] status-pulse' : 'bg-[#9A8B7E]'}"></span>
+                <h3 class="font-serif-he text-xl font-bold text-[#241C17]">${cfg.is_open ? 'המכירה השבועית פתוחה' : 'המכירה השבועית סגורה'}</h3>
               </div>
-              <div class="flex gap-2">
-                <button onclick="duplicateLastWeek()" class="px-3 py-2 rounded-xl bg-[#FBF1EB] border border-[#F2DDD0] text-xs font-bold hover:bg-[#F2DDD0]">שכפל משבוע שעבר</button>
-                <button onclick="toggleSaleOpen()" class="px-4 py-2 rounded-xl text-xs font-extrabold text-white ${cfg.is_open ? 'bg-emerald-600' : 'bg-stone-500'}">
-                  ${cfg.is_open ? 'מכירה פתוחה (לחץ לסגירה)' : 'מכירה סגורה (לחץ לפתיחה)'}
-                </button>
-              </div>
+              <p class="text-xs text-[#66584F]">שליטה מהירה בפתיחה, שכפול משבוע שעבר והגדרות איסוף/משלוח</p>
             </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="duplicateLastWeek()" class="px-4 h-10 rounded-xl bg-[#FAF5EE] hover:bg-[#EFE3D5] border border-[#E5DCD0] text-xs font-bold text-[#241C17] transition">שכפל משבוע שעבר</button>
+              <button onclick="toggleSaleOpen()" class="px-5 h-10 rounded-xl text-xs font-bold text-white shadow-sm transition ${cfg.is_open ? 'bg-[#8B2E2E] hover:bg-[#722525]' : 'bg-[#4E624A] hover:bg-[#3F513C]'}">
+                ${cfg.is_open ? 'סגור מכירה עכשיו' : 'פתח מכירה עכשיו'}
+              </button>
+            </div>
+          </section>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <!-- Grouped Settings -->
+          <section class="bg-[#FFFDF9] rounded-2xl p-5 border border-[#E5DCD0] shadow-soft space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+              <div class="sm:col-span-2 text-xs font-bold text-[#8C6B53] border-b border-[#EFE9E1] pb-1.5">פרטים כלליים וזמנים</div>
               <div>
-                <label class="block font-bold mb-1">כותרת המכירה</label>
-                <input type="text" value="${esc(cfg.title)}" onchange="updateSaleField('title', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA]" />
+                <label class="block font-bold text-[#241C17] mb-1">כותרת המכירה</label>
+                <input type="text" value="${esc(cfg.title)}" onchange="updateSaleField('title', this.value)" class="w-full h-10 px-3 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] focus:bg-white focus:border-[#8C6B53] focus:outline-none" />
               </div>
               <div>
-                <label class="block font-bold mb-1">שעות איסוף</label>
-                <input type="text" value="${esc(cfg.pickup_hours)}" onchange="updateSaleField('pickup_hours', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA]" />
+                <label class="block font-bold text-[#241C17] mb-1">סגירה אוטומטית (אופציונלי)</label>
+                <input type="datetime-local" value="${esc(cfg.closes_at || '')}" onchange="updateSaleField('closes_at', this.value)" class="w-full h-10 px-3 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] ltr-num text-right focus:bg-white focus:border-[#8C6B53] focus:outline-none" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-[#241C17] mb-1">הודעה כשהמכירה סגורה</label>
+                <input type="text" value="${esc(cfg.closed_message || '')}" onchange="updateSaleField('closed_message', this.value)" class="w-full h-10 px-3 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] focus:bg-white focus:border-[#8C6B53] focus:outline-none" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-[#241C17] mb-1">קישור לקבוצת עדכונים בווטסאפ</label>
+                <input type="url" value="${esc(cfg.whatsapp_group_url || '')}" placeholder="https://chat.whatsapp.com/..." onchange="updateSaleField('whatsapp_group_url', this.value)" class="w-full h-10 px-3 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] ltr-num text-right focus:bg-white focus:border-[#8C6B53] focus:outline-none" />
+              </div>
+
+              <div class="sm:col-span-2 text-xs font-bold text-[#8C6B53] border-b border-[#EFE9E1] pb-1.5 pt-2">נקודת איסוף 1</div>
+              <div>
+                <label class="block font-bold text-[#241C17] mb-1">מיקום איסוף 1</label>
+                <input type="text" value="${esc(cfg.pickup_location)}" onchange="updateSaleField('pickup_location', this.value)" class="w-full h-10 px-3 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] focus:bg-white focus:border-[#8C6B53] focus:outline-none" />
               </div>
               <div>
-                <label class="block font-bold mb-1">מיקום איסוף 1</label>
-                <input type="text" value="${esc(cfg.pickup_location)}" onchange="updateSaleField('pickup_location', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA]" />
+                <label class="block font-bold text-[#241C17] mb-1">שעות איסוף 1</label>
+                <input type="text" value="${esc(cfg.pickup_hours)}" onchange="updateSaleField('pickup_hours', this.value)" class="w-full h-10 px-3 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] focus:bg-white focus:border-[#8C6B53] focus:outline-none" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-[#241C17] mb-1">קישור ניווט 1 (Waze / Maps)</label>
+                <input type="url" value="${esc(cfg.pickup_maps_url)}" onchange="updateSaleField('pickup_maps_url', this.value)" class="w-full h-10 px-3 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] ltr-num text-right focus:bg-white focus:border-[#8C6B53] focus:outline-none" />
+              </div>
+
+              <div class="sm:col-span-2 text-xs font-bold text-[#8C6B53] border-b border-[#EFE9E1] pb-1.5 pt-2">נקודת איסוף 2 (אופציונלי)</div>
+              <div>
+                <label class="block font-bold text-[#241C17] mb-1">מיקום איסוף 2</label>
+                <input type="text" value="${esc(cfg.pickup_location_2 || '')}" placeholder="השאר ריק אם יש מיקום אחד" onchange="updateSaleField('pickup_location_2', this.value)" class="w-full h-10 px-3 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] focus:bg-white focus:border-[#8C6B53] focus:outline-none" />
               </div>
               <div>
-                <label class="block font-bold mb-1">קישור ניווט 1 (Waze / Maps)</label>
-                <input type="text" value="${esc(cfg.pickup_maps_url)}" onchange="updateSaleField('pickup_maps_url', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] ltr-num text-right" />
+                <label class="block font-bold text-[#241C17] mb-1">שעות איסוף 2</label>
+                <input type="text" value="${esc(cfg.pickup_hours_2 || '')}" placeholder="למשל: שישי 11:00–13:00" onchange="updateSaleField('pickup_hours_2', this.value)" class="w-full h-10 px-3 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] focus:bg-white focus:border-[#8C6B53] focus:outline-none" />
               </div>
-              <div>
-                <label class="block font-bold mb-1">מיקום איסוף 2 (אופציונלי)</label>
-                <input type="text" value="${esc(cfg.pickup_location_2 || '')}" placeholder="השאר ריק אם יש רק מיקום אחד" onchange="updateSaleField('pickup_location_2', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA]" />
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-[#241C17] mb-1">קישור ניווט 2 (Waze / Maps)</label>
+                <input type="url" value="${esc(cfg.pickup_maps_url_2 || '')}" onchange="updateSaleField('pickup_maps_url_2', this.value)" class="w-full h-10 px-3 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] ltr-num text-right focus:bg-white focus:border-[#8C6B53] focus:outline-none" />
               </div>
-              <div>
-                <label class="block font-bold mb-1">שעות איסוף למיקום 2</label>
-                <input type="text" value="${esc(cfg.pickup_hours_2 || '')}" placeholder="למשל: שישי 11:00–13:00" onchange="updateSaleField('pickup_hours_2', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA]" />
-              </div>
-              <div>
-                <label class="block font-bold mb-1">קישור ניווט 2 (Waze / Maps)</label>
-                <input type="text" value="${esc(cfg.pickup_maps_url_2 || '')}" onchange="updateSaleField('pickup_maps_url_2', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] ltr-num text-right" />
-              </div>
-              <div>
-                <label class="block font-bold mb-1">סגירה אוטומטית בתאריך ושעה (אופציונלי)</label>
-                <input type="datetime-local" value="${esc(cfg.closes_at || '')}" onchange="updateSaleField('closes_at', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] ltr-num text-right" />
-              </div>
-              <div>
-                <label class="block font-bold mb-1">קישור לקבוצת עדכונים בווטסאפ (מוצג כשהמכירה סגורה)</label>
-                <input type="url" value="${esc(cfg.whatsapp_group_url || '')}" placeholder="https://chat.whatsapp.com/..." onchange="updateSaleField('whatsapp_group_url', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] ltr-num text-right" />
-              </div>
-              <div class="sm:col-span-2 flex flex-wrap items-center gap-3 pt-2 border-t border-[#EAE1DA]">
-                <label class="flex items-center gap-2 font-bold cursor-pointer">
-                  <input type="checkbox" ${cfg.delivery_enabled ? 'checked' : ''} onchange="updateSaleField('delivery_enabled', this.checked)" class="w-4 h-4 accent-[#A6958E]" />
-                  משלוח (₪)
+
+              <div class="sm:col-span-2 text-xs font-bold text-[#8C6B53] border-b border-[#EFE9E1] pb-1.5 pt-2">תנאי משלוח</div>
+              <div class="sm:col-span-2 flex flex-wrap items-center gap-4 pt-1">
+                <label class="inline-flex items-center gap-2 font-bold text-[#241C17] cursor-pointer">
+                  <input type="checkbox" ${cfg.delivery_enabled ? 'checked' : ''} onchange="updateSaleField('delivery_enabled', this.checked)" class="w-4 h-4 accent-[#4E624A]" />
+                  <span>משלוח פעיל</span>
                 </label>
-                <input type="number" min="0" value="${cfg.delivery_fee}" onchange="updateSaleField('delivery_fee', Number(this.value))" class="w-20 px-2.5 py-1.5 rounded-xl border border-[#EAE1DA] ltr-num" title="עלות משלוח" />
-                <label class="font-bold mr-2">מינימום למשלוח (₪):</label>
-                <input type="number" min="0" value="${cfg.min_delivery_total || 0}" onchange="updateSaleField('min_delivery_total', Number(this.value))" class="w-20 px-2.5 py-1.5 rounded-xl border border-[#EAE1DA] ltr-num" />
-                <label class="font-bold mr-2">חינם מעל (₪):</label>
-                <input type="number" min="0" value="${cfg.free_delivery_above || 0}" onchange="updateSaleField('free_delivery_above', Number(this.value))" class="w-20 px-2.5 py-1.5 rounded-xl border border-[#EAE1DA] ltr-num" />
+                <div class="flex items-center gap-1.5">
+                  <label class="text-[#66584F] font-semibold">עלות (₪):</label>
+                  <input type="number" min="0" value="${cfg.delivery_fee}" onchange="updateSaleField('delivery_fee', Number(this.value))" class="w-20 h-9 px-2 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] text-center font-bold ltr-num" />
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <label class="text-[#66584F] font-semibold">מינימום (₪):</label>
+                  <input type="number" min="0" value="${cfg.min_delivery_total || 0}" onchange="updateSaleField('min_delivery_total', Number(this.value))" class="w-20 h-9 px-2 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] text-center font-bold ltr-num" />
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <label class="text-[#66584F] font-semibold">חינם מעל (₪):</label>
+                  <input type="number" min="0" value="${cfg.free_delivery_above || 0}" onchange="updateSaleField('free_delivery_above', Number(this.value))" class="w-20 h-9 px-2 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] text-center font-bold ltr-num" />
+                </div>
               </div>
             </div>
           </section>
 
-          <section class="bg-white rounded-2xl p-4 border border-[#EAE1DA] shadow-sm space-y-3">
-            <h3 class="text-sm font-extrabold">מוצרים וכמויות במכירה הנוכחית</h3>
+          <!-- Stock & Active Products -->
+          <section class="bg-[#FFFDF9] rounded-2xl p-5 border border-[#E5DCD0] shadow-soft space-y-3">
+            <h3 class="text-sm font-bold text-[#241C17]">מוצרים וכמויות במכירה הנוכחית</h3>
             <div class="space-y-2.5">
               ${state.products.map(p => {
                 const rem = getRemaining(p);
+                const limit = Math.max(0, Number(p.stock_limit || 0));
+                const sold = Math.max(0, Number(p.sold_count || 0));
+                const soldPct = limit > 0 ? Math.min(100, Math.round((sold / limit) * 100)) : 0;
                 return `
-                  <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-[#EAE1DA] ${p.active_in_sale ? 'bg-[#FAF7F4]' : 'bg-white opacity-70'}">
-                    <div class="flex items-center gap-3">
-                      <input type="checkbox" ${p.active_in_sale ? 'checked' : ''} onchange="toggleProductInSale('${p.id}', this.checked)" class="w-5 h-5 accent-[#A6958E]" />
-                      <img src="${esc(p.image_url)}" alt="" class="w-11 h-11 rounded-lg object-cover border border-[#EAE1DA]" />
-                      <div>
-                        <div class="text-sm font-bold">${esc(p.name)}</div>
-                        <div class="text-xs text-[#6E615B]">₪${p.price} • נמכרו: ${p.sold_count} • נותר: ${rem}</div>
+                  <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl border transition ${p.active_in_sale ? 'bg-[#FAF5EE] border-[#E5DCD0]' : 'bg-[#FFFDF9] border-[#EFE9E1] opacity-65'}">
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                      <input type="checkbox" ${p.active_in_sale ? 'checked' : ''} onchange="toggleProductInSale('${esc(p.id)}', this.checked)" class="w-5 h-5 accent-[#4E624A] shrink-0" />
+                      <img src="${esc(p.image_url)}" alt="" class="w-12 h-12 rounded-xl object-cover border border-[#E5DCD0] shrink-0" />
+                      <div class="min-w-0 flex-1">
+                        <div class="text-sm font-bold text-[#241C17] truncate">${esc(p.name)}</div>
+                        <div class="text-[11px] text-[#66584F] flex flex-wrap gap-x-2">
+                          <span class="ltr-num">${fmtMoney(p.price)}</span>
+                          <span>• נמכרו: <strong class="text-[#241C17]">${sold}</strong></span>
+                          <span>• נותר: <strong class="${rem === 0 ? 'text-[#8B2E2E]' : 'text-[#4E624A]'}">${rem}</strong></span>
+                        </div>
+                        ${p.active_in_sale && limit > 0 ? `
+                          <div class="w-full max-w-[180px] h-1.5 rounded-full bg-[#E5DCD0] overflow-hidden mt-1.5">
+                            <div class="h-full rounded-full ${rem === 0 ? 'bg-[#8B2E2E]' : 'bg-[#4E624A]'}" style="width:${soldPct}%"></div>
+                          </div>
+                        ` : ''}
                       </div>
                     </div>
-                    <div class="flex items-center gap-2 text-xs">
-                      <label class="font-bold">כמות יעד:</label>
-                      <input type="number" min="0" value="${p.stock_limit}" onchange="updateProductStock('${p.id}', Number(this.value))" class="w-20 px-2.5 py-1.5 rounded-lg border border-[#EAE1DA] text-center font-bold ltr-num" />
+                    <div class="flex items-center gap-1.5 text-xs shrink-0">
+                      <span class="text-[#66584F] font-semibold ml-1">יעד:</span>
+                      <button type="button" onclick="updateProductStock('${esc(p.id)}', ${Math.max(0, limit - 1)})" class="w-8 h-8 rounded-lg bg-[#FFFDF9] border border-[#E5DCD0] flex items-center justify-center">${ICONS.minus}</button>
+                      <input type="number" min="0" value="${limit}" onchange="updateProductStock('${esc(p.id)}', Number(this.value))" class="w-14 h-8 rounded-lg bg-[#FFFDF9] border border-[#E5DCD0] text-center font-bold ltr-num" />
+                      <button type="button" onclick="updateProductStock('${esc(p.id)}', ${limit + 1})" class="w-8 h-8 rounded-lg bg-[#FFFDF9] border border-[#E5DCD0] flex items-center justify-center">${ICONS.plus}</button>
                     </div>
                   </div>
                 `;
@@ -1119,42 +1724,53 @@
     function renderAdminCatalogTab() {
       return `
         <div class="space-y-5">
-          <section class="bg-white rounded-2xl p-4 border border-[#EAE1DA] shadow-sm space-y-3">
-            <h3 class="text-sm font-extrabold">ניהול קטגוריות</h3>
+          <section class="bg-[#FFFDF9] rounded-2xl p-5 border border-[#E5DCD0] shadow-soft space-y-3">
+            <h3 class="text-sm font-bold text-[#241C17]">ניהול קטגוריות</h3>
             <div class="flex flex-wrap gap-2">
               ${state.categories.map(c => `
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FBF1EB] border border-[#F2DDD0] text-xs font-bold">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FAF5EE] border border-[#E5DCD0] text-xs font-bold text-[#241C17]">
                   <span>${esc(c.name)}</span>
-                  <button onclick="deleteCategory('${c.id}')" class="text-red-600 hover:text-red-800">✕</button>
+                  <button onclick="deleteCategory('${esc(c.id)}')" aria-label="מחק קטגוריה" class="text-[#8B2E2E] hover:opacity-75">${ICONS.x}</button>
                 </div>
               `).join('')}
             </div>
-            <form onsubmit="addCategory(event)" class="flex gap-2">
-              <input id="new-cat-name" type="text" required placeholder="שם קטגוריה חדשה" class="flex-1 px-3 py-2 rounded-xl border border-[#EAE1DA] text-xs" />
-              <button type="submit" class="px-4 py-2 rounded-xl bg-[#3D322E] text-white text-xs font-bold">הוסף קטגוריה</button>
+            <form onsubmit="addCategory(event)" class="flex gap-2 pt-1">
+              <input id="new-cat-name" type="text" required placeholder="שם קטגוריה חדשה" class="flex-1 h-10 px-3.5 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] text-xs focus:bg-white focus:border-[#8C6B53] focus:outline-none" />
+              <button type="submit" class="px-5 h-10 rounded-xl bg-[#241C17] hover:bg-[#3A2E27] text-[#F7F3EC] text-xs font-bold transition">הוסף</button>
             </form>
           </section>
 
-          <section class="bg-white rounded-2xl p-4 border border-[#EAE1DA] shadow-sm space-y-3">
+          <section class="bg-[#FFFDF9] rounded-2xl p-5 border border-[#E5DCD0] shadow-soft space-y-4">
             <div class="flex items-center justify-between">
-              <h3 class="text-sm font-extrabold">בנק מוצרים קבוע</h3>
-              <button onclick="openProductModal(null)" class="px-3.5 py-2 rounded-xl bg-[#A6958E] text-white text-xs font-bold">+ מוצר חדש</button>
+              <div>
+                <h3 class="text-sm font-bold text-[#241C17]">בנק מוצרים קבוע</h3>
+                <p class="text-[11px] text-[#66584F]">${state.products.length} מוצרים בקטלוג</p>
+              </div>
+              <button onclick="openProductModal(null)" class="inline-flex items-center gap-1.5 px-4 h-10 rounded-xl bg-[#241C17] hover:bg-[#3A2E27] text-[#F7F3EC] text-xs font-bold transition">
+                ${ICONS.plus}<span>מוצר חדש</span>
+              </button>
             </div>
-            <div class="space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               ${state.products.map(p => {
                 const cat = state.categories.find(c => c.id === p.category_id);
                 return `
-                  <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-[#EAE1DA]">
-                    <div class="flex items-center gap-3">
-                      <img src="${esc(p.image_url)}" alt="" class="w-12 h-12 rounded-xl object-cover border border-[#EAE1DA]" />
-                      <div>
-                        <div class="text-sm font-bold">${esc(p.name)}</div>
-                        <div class="text-xs text-[#6E615B]">${cat ? esc(cat.name) : ''} • <span class="ltr-num">₪${p.price}</span> • ${esc(p.kosher)}</div>
+                  <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#FAF5EE]/60 border border-[#E5DCD0]">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <img src="${esc(p.image_url)}" alt="" class="w-14 h-14 rounded-xl object-cover border border-[#E5DCD0] shrink-0" />
+                      <div class="min-w-0">
+                        <div class="text-sm font-bold text-[#241C17] truncate">${esc(p.name)}</div>
+                        <div class="text-[11px] text-[#66584F] flex flex-wrap gap-x-1.5">
+                          ${cat ? `<span>${esc(cat.name)}</span><span>•</span>` : ''}
+                          <span class="ltr-num font-bold text-[#8C6B53]">${fmtMoney(p.price)}</span>
+                          <span>•</span>
+                          <span>${esc(p.kosher)}</span>
+                        </div>
+                        ${(p.badge || '').trim() ? `<span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#EFE3D5] text-[#241C17] text-[10px] font-bold">${esc(p.badge)}</span>` : ''}
                       </div>
                     </div>
-                    <div class="flex gap-2">
-                      <button onclick="openProductModal('${p.id}')" class="px-3 py-1.5 rounded-lg bg-[#FAF7F4] border border-[#EAE1DA] text-xs font-bold">ערוך</button>
-                      <button onclick="deleteProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold">מחק</button>
+                    <div class="flex flex-col gap-1.5 shrink-0">
+                      <button onclick="openProductModal('${esc(p.id)}')" aria-label="ערוך" class="w-8 h-8 rounded-lg bg-[#FFFDF9] hover:bg-[#EFE3D5] border border-[#E5DCD0] text-[#241C17] flex items-center justify-center transition">${ICONS.edit}</button>
+                      <button onclick="deleteProduct('${esc(p.id)}')" aria-label="מחק" class="w-8 h-8 rounded-lg bg-[#FBECEC] hover:bg-[#F5D6D6] text-[#8B2E2E] flex items-center justify-center transition">${ICONS.trash}</button>
                     </div>
                   </div>
                 `;
@@ -1168,64 +1784,85 @@
     function renderAdminHistoryTab() {
       const cfg = state.saleConfig;
       const currentWeekRev = state.orders.filter(o => o.status !== 'בוטלה').reduce((s, o) => s + Number(o.total || 0), 0);
+      const totalHistRev = state.salesHistory.reduce((s, h) => s + Number(h.total_revenue || 0), 0);
+      const totalHistExp = state.salesHistory.reduce((s, h) => s + Number(h.expenses || 0), 0);
+
       return `
         <div class="space-y-5">
-          <section class="bg-white rounded-2xl p-4 border border-[#EAE1DA] shadow-sm space-y-3">
+          <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-[#FFFDF9] rounded-2xl p-4 border border-[#E5DCD0] shadow-soft">
+              <div class="text-[11px] font-semibold text-[#66584F]">הכנסות במכירה הנוכחית</div>
+              <div class="font-serif-he text-2xl font-bold text-[#241C17] mt-1 ltr-num">${fmtMoney(currentWeekRev)}</div>
+            </div>
+            <div class="bg-[#FFFDF9] rounded-2xl p-4 border border-[#E5DCD0] shadow-soft">
+              <div class="text-[11px] font-semibold text-[#66584F]">מצטבר בארכיון (${state.salesHistory.length} מכירות)</div>
+              <div class="font-serif-he text-2xl font-bold text-[#241C17] mt-1 ltr-num">${fmtMoney(totalHistRev)}</div>
+            </div>
+            <div class="bg-[#FFFDF9] rounded-2xl p-4 border border-[#E5DCD0] shadow-soft">
+              <div class="text-[11px] font-semibold text-[#66584F]">רווח נקי מצטבר</div>
+              <div class="font-serif-he text-2xl font-bold text-[#4E624A] mt-1 ltr-num">${fmtMoney(totalHistRev - totalHistExp)}</div>
+            </div>
+          </section>
+
+          <section class="bg-[#FFFDF9] rounded-2xl p-5 border border-[#E5DCD0] shadow-soft space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div class="text-xs text-[#6E615B]">הכנסות מהמכירה הנוכחית (לא מבוטלות)</div>
-                <div class="text-2xl font-extrabold text-[#3D322E] ltr-num">₪${currentWeekRev}</div>
+                <h3 class="text-sm font-bold text-[#241C17]">סגירה וארכוב מכירה שבועית</h3>
+                <p class="text-[11px] text-[#66584F]">שומר את הסיכום להיסטוריה, מאפס מלאי נמכר ושומר כתבנית לשבוע הבא</p>
               </div>
-              <button onclick="askArchiveSale()" class="px-4 py-2.5 rounded-xl bg-[#3D322E] text-white text-xs font-bold">סגור וארכב מכירה שבועית</button>
+              <button onclick="askArchiveSale()" class="px-4 h-10 rounded-xl bg-[#241C17] hover:bg-[#3A2E27] text-[#F7F3EC] text-xs font-bold transition">סגור וארכב מכירה</button>
             </div>
             ${ui.confirmArchiveOpen ? `
-              <div class="p-3 rounded-xl bg-[#FBF1EB] border border-[#F2DDD0] flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span class="font-bold text-[#3D322E]">בטוח שברצונך לסגור ולארכב את המכירה הנוכחית?</span>
+              <div class="p-3.5 rounded-2xl bg-[#FDF4E7] border border-[#EEDAB6] flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="font-bold text-[#241C17]">בטוח שברצונך לסגור ולארכב את המכירה הנוכחית?</span>
                 <div class="flex gap-2">
-                  <button onclick="archiveCurrentSale()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">כן, ארכב וסגור</button>
-                  <button onclick="cancelAskArchive()" class="px-3 py-1.5 rounded-lg bg-white border border-[#EAE1DA] text-[#3D322E] font-bold">ביטול</button>
+                  <button onclick="archiveCurrentSale()" class="px-3.5 h-8 rounded-xl bg-[#4E624A] text-white font-bold">כן, ארכב וסגור</button>
+                  <button onclick="cancelAskArchive()" class="px-3.5 h-8 rounded-xl bg-[#FFFDF9] border border-[#E5DCD0] text-[#241C17] font-bold">ביטול</button>
                 </div>
               </div>
             ` : ''}
           </section>
 
-          <section class="bg-white rounded-2xl p-4 border border-[#EAE1DA] shadow-sm space-y-3">
-            <h3 class="text-sm font-extrabold">היסטוריית מכירות קודמות</h3>
-            ${state.salesHistory.length === 0 ? `<p class="text-xs text-[#6E615B]">עדיין אין מכירות בארכיון.</p>` : `
-              <div class="space-y-2">
-                ${state.salesHistory.map(h => `
-                  <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#FAF7F4] border border-[#EAE1DA] text-xs">
-                    <div>
-                      <div class="font-bold">${esc(h.title)}</div>
-                      <div class="text-[#6E615B]">
-                        ${esc(h.sale_date)} • ${h.orders_count} הזמנות
-                        ${Number(h.expenses || 0) > 0 ? ` • הוצאות: <span class="ltr-num">₪${h.expenses}</span>` : ''}
+          <section class="bg-[#FFFDF9] rounded-2xl p-5 border border-[#E5DCD0] shadow-soft space-y-3">
+            <h3 class="text-sm font-bold text-[#241C17]">היסטוריית מכירות</h3>
+            ${state.salesHistory.length === 0 ? `<p class="text-xs text-[#66584F]">עדיין אין מכירות בארכיון.</p>` : `
+              <div class="space-y-2.5">
+                ${state.salesHistory.map(h => {
+                  const net = Number(h.total_revenue || 0) - Number(h.expenses || 0);
+                  return `
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#FAF5EE] border border-[#E5DCD0] text-xs">
+                      <div>
+                        <div class="font-bold text-sm text-[#241C17]">${esc(h.title)}</div>
+                        <div class="text-[#66584F] mt-0.5">
+                          <span class="ltr-num">${esc(h.sale_date)}</span> • ${h.orders_count} הזמנות
+                          ${Number(h.expenses || 0) > 0 ? ` • הוצאות: <span class="ltr-num">${fmtMoney(h.expenses)}</span> • רווח: <strong class="text-[#4E624A] ltr-num">${fmtMoney(net)}</strong>` : ''}
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-3">
+                        <span class="font-serif-he font-bold text-lg text-[#241C17] ltr-num">${fmtMoney(h.total_revenue)}</span>
+                        <button onclick="deleteHistoryItem('${esc(h.id)}')" aria-label="מחק" class="w-8 h-8 rounded-lg bg-[#FBECEC] hover:bg-[#F5D6D6] text-[#8B2E2E] flex items-center justify-center transition">${ICONS.trash}</button>
                       </div>
                     </div>
-                    <div class="flex items-center gap-2.5">
-                      <span class="font-extrabold text-sm text-[#87756E] ltr-num">₪${h.total_revenue}</span>
-                      <button onclick="deleteHistoryItem('${esc(h.id)}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 font-bold hover:bg-red-100">מחק</button>
-                    </div>
-                  </div>
-                `).join('')}
+                  `;
+                }).join('')}
               </div>
             `}
           </section>
 
-          <section class="bg-white rounded-2xl p-4 border border-[#EAE1DA] shadow-sm space-y-3">
-            <h3 class="text-sm font-extrabold">הגדרות תשלום ואבטחה</h3>
+          <section class="bg-[#FFFDF9] rounded-2xl p-5 border border-[#E5DCD0] shadow-soft space-y-3">
+            <h3 class="text-sm font-bold text-[#241C17]">קישורי תשלום והרשאות</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
-                <label class="block font-bold mb-1">קישור תשלום Bit</label>
-                <input type="url" value="${esc(cfg.bit_link)}" onchange="updateSaleField('bit_link', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] ltr-num text-right" />
+                <label class="block font-bold text-[#241C17] mb-1">קישור תשלום Bit</label>
+                <input type="url" value="${esc(cfg.bit_link)}" onchange="updateSaleField('bit_link', this.value)" class="w-full h-10 px-3 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] ltr-num text-right focus:bg-white focus:border-[#8C6B53] focus:outline-none" />
               </div>
               <div>
-                <label class="block font-bold mb-1">קישור תשלום PayBox</label>
-                <input type="url" value="${esc(cfg.paybox_link)}" onchange="updateSaleField('paybox_link', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] ltr-num text-right" />
+                <label class="block font-bold text-[#241C17] mb-1">קישור תשלום PayBox</label>
+                <input type="url" value="${esc(cfg.paybox_link)}" onchange="updateSaleField('paybox_link', this.value)" class="w-full h-10 px-3 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] ltr-num text-right focus:bg-white focus:border-[#8C6B53] focus:outline-none" />
               </div>
-              <div>
-                <label class="block font-bold mb-1">אימיילים מורשים לניהול</label>
-                <div class="px-3 py-2 rounded-xl bg-[#FAF7F4] border border-[#EAE1DA] text-[#6E615B] ltr-num text-right">wzwryl123@gmail.com, tamarzur10@gmail.com</div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-[#241C17] mb-1">אימיילים מורשים לניהול</label>
+                <div class="px-3.5 py-2.5 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] text-[#66584F] ltr-num text-right">wzwryl123@gmail.com, tamarzur10@gmail.com</div>
               </div>
             </div>
           </section>
@@ -1236,41 +1873,58 @@
     function renderProductModal() {
       if (!ui.productModalOpen) return '';
       const prod = ui.editingProductId ? state.products.find(p => p.id === ui.editingProductId) : null;
+      const previewUrl = ui.productModalPreviewUrl || (prod ? prod.image_url : state.saleConfig.logo_url);
       return `
-        <div class="fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
-          <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-[#EAE1DA] max-h-[90vh] overflow-y-auto">
+        <div class="modal-backdrop fixed inset-0 bg-[#1B1410]/55 backdrop-blur-[3px] z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)closeProductModal()">
+          <div class="modal-panel bg-[#FFFDF9] rounded-t-[28px] sm:rounded-[28px] max-w-md w-full p-5 sm:p-6 shadow-float border border-[#E5DCD0] max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="text-base font-extrabold">${prod ? 'עריכת מוצר' : 'הוספת מוצר חדש'}</h3>
-              <button onclick="closeProductModal()" class="w-8 h-8 rounded-full bg-[#FAF7F4] text-[#6E615B] font-bold">✕</button>
+              <h3 class="font-serif-he text-xl font-bold text-[#241C17]">${prod ? 'עריכת מוצר' : 'מוצר חדש'}</h3>
+              <button onclick="closeProductModal()" aria-label="סגור" class="w-8 h-8 rounded-full bg-[#FAF5EE] hover:bg-[#EFE3D5] text-[#66584F] flex items-center justify-center">${ICONS.x}</button>
             </div>
-            <form onsubmit="saveProductForm(event)" class="space-y-3 text-xs">
-              <div>
-                <label class="block font-bold mb-1">שם המוצר *</label>
-                <input id="pm-name" type="text" required value="${prod ? esc(prod.name) : ''}" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA]" />
+            <form onsubmit="saveProductForm(event)" class="space-y-3.5 text-xs">
+              <!-- Image Upload with Live Preview -->
+              <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-[#FAF5EE] border border-[#E5DCD0]">
+                <img id="pm-preview-img" src="${esc(previewUrl)}" alt="" class="w-16 h-16 rounded-xl object-cover border border-[#E5DCD0] shrink-0" />
+                <div class="flex-1 space-y-1.5">
+                  <div class="font-bold text-[#241C17]">תמונת המוצר</div>
+                  <label class="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg bg-[#FFFDF9] hover:bg-[#EFE3D5] border border-[#E5DCD0] text-[#241C17] font-bold cursor-pointer transition">
+                    ${ICONS.upload}
+                    <span>${ui.productModalUploading ? 'מעלה...' : 'העלה תמונה'}</span>
+                    <input id="pm-file" type="file" accept="image/*" onchange="handleProductImageUpload(event)" class="sr-only" />
+                  </label>
+                  <input id="pm-image-url" type="hidden" value="${esc(previewUrl)}" />
+                </div>
               </div>
-              <div class="grid grid-cols-2 gap-2">
+
+              <div>
+                <label class="block font-bold text-[#241C17] mb-1">שם המוצר *</label>
+                <input id="pm-name" type="text" required value="${prod ? esc(prod.name) : ''}" class="w-full h-10 px-3 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] focus:bg-white focus:border-[#8C6B53] focus:outline-none" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label class="block font-bold mb-1">קטגוריה</label>
-                  <select id="pm-cat" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] bg-white">
+                  <label class="block font-bold text-[#241C17] mb-1">קטגוריה</label>
+                  <select id="pm-cat" class="w-full h-10 px-3 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] focus:bg-white focus:border-[#8C6B53] focus:outline-none">
                     ${state.categories.map(c => `<option value="${esc(c.id)}" ${prod && prod.category_id === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
                   </select>
                 </div>
                 <div>
-                  <label class="block font-bold mb-1">מחיר (₪) *</label>
-                  <input id="pm-price" type="number" min="1" required value="${prod ? prod.price : 60}" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] ltr-num text-right" />
+                  <label class="block font-bold text-[#241C17] mb-1">מחיר (₪) *</label>
+                  <input id="pm-price" type="number" min="1" required value="${prod ? prod.price : 60}" class="w-full h-10 px-3 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] ltr-num text-right focus:bg-white focus:border-[#8C6B53] focus:outline-none" />
                 </div>
               </div>
-              <div class="grid grid-cols-2 gap-2">
+
+              <div class="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label class="block font-bold mb-1">כשרות</label>
-                  <select id="pm-kosher" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] bg-white">
+                  <label class="block font-bold text-[#241C17] mb-1">כשרות</label>
+                  <select id="pm-kosher" class="w-full h-10 px-3 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] focus:bg-white focus:border-[#8C6B53] focus:outline-none">
                     <option value="חלבי" ${!prod || prod.kosher === 'חלבי' ? 'selected' : ''}>חלבי</option>
                     <option value="פרווה" ${prod && prod.kosher === 'פרווה' ? 'selected' : ''}>פרווה</option>
                   </select>
                 </div>
                 <div>
-                  <label class="block font-bold mb-1">תגית הדגשה</label>
-                  <select id="pm-badge" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA] bg-white">
+                  <label class="block font-bold text-[#241C17] mb-1">תגית הדגשה</label>
+                  <select id="pm-badge" class="w-full h-10 px-3 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] focus:bg-white focus:border-[#8C6B53] focus:outline-none">
                     <option value="" ${!prod || !prod.badge ? 'selected' : ''}>ללא</option>
                     <option value="חדש השבוע" ${prod && prod.badge === 'חדש השבוע' ? 'selected' : ''}>חדש השבוע</option>
                     <option value="הכי נמכר" ${prod && prod.badge === 'הכי נמכר' ? 'selected' : ''}>הכי נמכר</option>
@@ -1278,20 +1932,18 @@
                   </select>
                 </div>
               </div>
+
               <div>
-                <label class="block font-bold mb-1">אלרגנים / הערת רכיבים (אופציונלי)</label>
-                <input id="pm-allergens" type="text" value="${prod ? esc(prod.allergens || '') : ''}" placeholder="למשל: מכיל גלוטן, חלב, אגוזים" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA]" />
+                <label class="block font-bold text-[#241C17] mb-1">אלרגנים / הערות (אופציונלי)</label>
+                <input id="pm-allergens" type="text" value="${prod ? esc(prod.allergens || '') : ''}" placeholder="למשל: מכיל גלוטן, חלב, אגוזים" class="w-full h-10 px-3 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] focus:bg-white focus:border-[#8C6B53] focus:outline-none" />
               </div>
+
               <div>
-                <label class="block font-bold mb-1">תיאור המוצר</label>
-                <textarea id="pm-desc" rows="3" class="w-full px-3 py-2 rounded-xl border border-[#EAE1DA]">${prod ? esc(prod.description) : ''}</textarea>
+                <label class="block font-bold text-[#241C17] mb-1">תיאור המוצר</label>
+                <textarea id="pm-desc" rows="3" class="w-full p-3 rounded-xl bg-[#FAF5EE] border border-[#E5DCD0] focus:bg-white focus:border-[#8C6B53] focus:outline-none">${prod ? esc(prod.description) : ''}</textarea>
               </div>
-              <div>
-                <label class="block font-bold mb-1">העלאת תמונה מהמכשיר</label>
-                <input id="pm-file" type="file" accept="image/*" onchange="handleProductImageUpload(event)" class="w-full text-xs" />
-                <input id="pm-image-url" type="hidden" value="${prod ? esc(prod.image_url) : esc(state.saleConfig.logo_url)}" />
-              </div>
-              <button type="submit" class="w-full py-3 rounded-xl bg-[#3D322E] text-white font-bold text-sm mt-2">שמור מוצר</button>
+
+              <button type="submit" class="w-full h-11 rounded-2xl bg-[#241C17] hover:bg-[#3A2E27] text-[#F7F3EC] font-bold text-sm mt-2 transition">שמור מוצר</button>
             </form>
           </div>
         </div>
@@ -1302,33 +1954,40 @@
       if (!ui.adminAuthed) return renderAdminLogin();
       const cfg = state.saleConfig;
       const tabs = [
-        { id: 'orders', label: 'הזמנות ומטבח' },
-        { id: 'sale', label: 'מכירה שבועית' },
-        { id: 'catalog', label: 'בנק מוצרים' },
-        { id: 'history', label: 'היסטוריה והגדרות' }
+        { id: 'orders', label: 'הזמנות ומטבח', icon: ICONS.chef },
+        { id: 'sale', label: 'מכירה שבועית', icon: ICONS.clock },
+        { id: 'catalog', label: 'קטלוג', icon: ICONS.layers },
+        { id: 'history', label: 'ארכיון והגדרות', icon: ICONS.archive }
       ];
       return `
-        <header class="bg-[#3D322E] text-white sticky top-0 z-30">
-          <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-              <img src="${esc(cfg.logo_url)}" alt="" class="w-9 h-9 rounded-full object-cover border border-[#F2DDD0]" />
-              <div>
-                <div class="text-sm font-extrabold">ניהול ${esc(cfg.business_name)}</div>
-                <div class="text-[11px] text-[#F2DDD0]">מצב מנהל (מחובר ל-Supabase)</div>
+        <header class="bg-[#241C17] text-[#F7F3EC] sticky top-0 z-30 shadow-md">
+          <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${esc(cfg.logo_url)}" alt="" class="w-9 h-9 rounded-full object-cover border border-[#EFE3D5]/50 shrink-0" />
+              <div class="min-w-0">
+                <div class="font-editorial text-lg font-semibold leading-none truncate">ניהול ${esc(cfg.business_name)}</div>
+                <div class="text-[11px] text-[#D8CDBE] truncate mt-0.5">${esc(ui.adminEmail || 'מחובר כמנהל')}</div>
               </div>
             </div>
-            <div class="flex gap-2">
-              <button onclick="switchToStore()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold">תצוגת לקוח</button>
-              <button onclick="handleAdminLogout()" class="px-3 py-1.5 rounded-lg bg-red-500/80 hover:bg-red-500 text-xs font-bold">התנתק</button>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="switchToStore()" class="inline-flex items-center gap-1.5 px-3 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition">
+                ${ICONS.eye}<span class="hidden sm:inline">תצוגת לקוח</span>
+              </button>
+              <button onclick="handleAdminLogout()" class="inline-flex items-center gap-1.5 px-3 h-9 rounded-xl bg-[#8B2E2E]/90 hover:bg-[#8B2E2E] text-xs font-bold transition">
+                ${ICONS.logout}<span class="hidden sm:inline">התנתק</span>
+              </button>
             </div>
           </div>
-          <div class="max-w-4xl mx-auto px-4 flex gap-1 overflow-x-auto">
+          <nav class="max-w-5xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto no-scrollbar border-t border-white/10">
             ${tabs.map(t => `
-              <button onclick="setAdminTab('${t.id}')" class="px-4 py-2.5 text-xs font-bold whitespace-nowrap border-b-2 transition ${ui.adminTab === t.id ? 'border-[#F2DDD0] text-white' : 'border-transparent text-white/70 hover:text-white'}">${t.label}</button>
+              <button onclick="setAdminTab('${t.id}')" class="inline-flex items-center gap-1.5 px-4 py-3 text-xs font-bold whitespace-nowrap border-b-2 transition shrink-0 ${ui.adminTab === t.id ? 'border-[#EFE3D5] text-white' : 'border-transparent text-white/65 hover:text-white'}">
+                <span class="opacity-85">${t.icon}</span>
+                <span>${t.label}</span>
+              </button>
             `).join('')}
-          </div>
+          </nav>
         </header>
-        <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5">
+        <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 pb-12">
           ${ui.adminTab === 'orders' ? renderAdminOrdersTab() :
             ui.adminTab === 'sale' ? renderAdminSaleTab() :
             ui.adminTab === 'catalog' ? renderAdminCatalogTab() :
@@ -1342,11 +2001,22 @@
       const app = document.getElementById('app');
       if (!app) return;
       app.innerHTML = ui.route === 'admin' ? renderAdminDashboard() : renderStorefront();
+      syncBodyScrollLock();
     }
 
-    // ==============================
+    // =========================================================================
     // ACTIONS
-    // ==============================
+    // =========================================================================
+    function openQuickView(prodId) {
+      ui.quickViewProductId = prodId;
+      render();
+    }
+
+    function closeQuickView() {
+      ui.quickViewProductId = null;
+      render();
+    }
+
     function selectCategory(catId) {
       ui.selectedCategory = catId;
       render();
@@ -1364,16 +2034,20 @@
       const curr = ui.cart[productId] || 0;
       const next = curr + delta;
       if (next > rem) {
-        showToast('הגעת לכמות המקסימלית הזמינה במלאי למוצר זה', 'error');
+        showToast('הגעת לכמות המקסימלית הזמינה במלאי', 'error');
         return;
       }
       if (next <= 0) delete ui.cart[productId];
       else ui.cart[productId] = next;
+      if (curr === 0 && next === 1) {
+        showToast(`${prod.name} נוסף לסל`, 'success');
+      }
       render();
     }
 
     function openCheckout() {
       ui.lastCreatedOrder = null;
+      ui.selectedFulfillment = 'pickup1';
       ui.checkoutOpen = true;
       render();
     }
@@ -1385,28 +2059,34 @@
     }
 
     function onFulfillmentChoiceChange(val, subtotal, feeOverride) {
+      ui.selectedFulfillment = val;
       const delivBox = document.getElementById('co-delivery-box');
       const delivRow = document.getElementById('checkout-delivery-row');
       const totalDisp = document.getElementById('checkout-total-display');
       const addrInput = document.getElementById('co-address');
+      const submitBtn = document.getElementById('co-submit-btn');
       const fee = feeOverride !== undefined ? Number(feeOverride) : Number(state.saleConfig.delivery_fee || 0);
+      const newTotal = val === 'delivery' ? subtotal + fee : subtotal;
       if (val === 'delivery') {
         delivBox?.classList.remove('hidden');
         delivRow?.classList.remove('hidden');
         if (addrInput) addrInput.required = true;
-        if (totalDisp) totalDisp.textContent = `₪${subtotal + fee}`;
       } else {
         delivBox?.classList.add('hidden');
         delivRow?.classList.add('hidden');
         if (addrInput) addrInput.required = false;
-        if (totalDisp) totalDisp.textContent = `₪${subtotal}`;
       }
+      if (totalDisp) totalDisp.textContent = fmtMoney(newTotal);
+      if (submitBtn) submitBtn.innerHTML = `<span>אישור ושריון הזמנה</span><span class="opacity-75 ltr-num">• ${fmtMoney(newTotal)}</span>`;
     }
 
     async function submitOrder(e) {
       e.preventDefault();
       const btn = document.getElementById('co-submit-btn');
-      if (btn) btn.disabled = true;
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<span>שולח הזמנה...</span>`;
+      }
 
       const name = document.getElementById('co-name')?.value.trim();
       const phone = document.getElementById('co-phone')?.value.trim();
@@ -1447,6 +2127,7 @@
           await fetchPublicData();
         } else {
           showToast('שגיאה בשליחת ההזמנה, נסה שוב', 'error');
+          render();
         }
         return;
       }
@@ -1467,13 +2148,17 @@
       ui.trackingOrderId = '__PROMPT__';
       ui.trackingOrderData = null;
       render();
+      setTimeout(() => document.getElementById('track-search-input')?.focus(), 80);
     }
 
     async function loadTrackingOrder(oid) {
       ui.trackingOrderId = oid;
       ui.trackingOrderData = null;
+      ui.trackingLoading = true;
+      render();
       const { data } = await sb.from('orders').select('*').ilike('id', oid).maybeSingle();
       ui.trackingOrderData = data || null;
+      ui.trackingLoading = false;
       render();
     }
 
@@ -1492,7 +2177,17 @@
     function closeTracking() {
       ui.trackingOrderId = null;
       ui.trackingOrderData = null;
+      ui.trackingLoading = false;
       render();
+    }
+
+    function toggleAdminPass() {
+      ui.adminPassVisible = !ui.adminPassVisible;
+      const inp = document.getElementById('admin-pass-input');
+      const val = inp ? inp.value : '';
+      render();
+      const next = document.getElementById('admin-pass-input');
+      if (next) { next.value = val; next.focus(); }
     }
 
     async function handleAdminPasswordLogin(e) {
@@ -1514,7 +2209,7 @@
       ui.adminAuthed = true;
       ui.adminEmail = data.user.email;
       ui.route = 'admin';
-      showToast('מחובר כמנהל!', 'success');
+      showToast('מחובר כמנהל', 'success');
       await fetchAdminData();
     }
 
@@ -1552,16 +2247,16 @@
       for (const ord of activeOrders) {
         for (const it of (ord.items || [])) prepMap[it.name] = (prepMap[it.name] || 0) + it.qty;
       }
-      const lines = Object.entries(prepMap).map(([n, q]) => `• ${q}× ${n}`);
+      const lines = Object.entries(prepMap).sort((a, b) => b[1] - a[1]).map(([n, q]) => `• ${q}× ${n}`);
       if (lines.length === 0) { showToast('אין פריטים להכנה כרגע', 'info'); return; }
-      copyTextToClipboard(`👩‍🍳 סיכום הכנה למטבח (${state.saleConfig.title}):\n` + lines.join('\n'), 'סיכום המטבח הועתק!');
+      copyTextToClipboard(`סיכום הכנה למטבח (${state.saleConfig.title}):\n` + lines.join('\n'), 'סיכום המטבח הועתק');
     }
 
     function copyDeliveryList() {
       const delivs = state.orders.filter(o => o.fulfillment === 'delivery' && o.status !== 'בוטלה' && o.status !== 'נאסף');
       if (delivs.length === 0) { showToast('אין משלוחים פתוחים כרגע', 'info'); return; }
       const lines = delivs.map(o => `• ${o.customer_name} (${o.customer_phone}) — ${o.delivery_address} [${(o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ')}]`);
-      copyTextToClipboard(`🚗 רשימת משלוחים (${state.saleConfig.title}):\n` + lines.join('\n'), 'רשימת המשלוחים הועתקה!');
+      copyTextToClipboard(`רשימת משלוחים (${state.saleConfig.title}):\n` + lines.join('\n'), 'רשימת המשלוחים הועתקה');
     }
 
     function setOrderFilter(st) {
@@ -1576,6 +2271,7 @@
         return;
       }
       if (newStatus === 'בוטלה') showToast('ההזמנה בוטלה והמלאי הוחזר אוטומטית', 'info');
+      else showToast(`הסטטוס עודכן ל"${newStatus}"`, 'success');
       await Promise.all([fetchPublicData(), fetchAdminData()]);
     }
 
@@ -1589,6 +2285,7 @@
     async function toggleSaleOpen() {
       const next = !state.saleConfig.is_open;
       await sb.from('sale_config').update({ is_open: next }).eq('id', 1);
+      showToast(next ? 'המכירה נפתחה' : 'המכירה נסגרה', 'success');
       await fetchPublicData();
     }
 
@@ -1596,7 +2293,7 @@
       await sb.from('sale_config').update({ [field]: val }).eq('id', 1);
       state.saleConfig[field] = val;
       showToast('ההגדרה נשמרה', 'success');
-      if (field === 'weekly_expenses') render();
+      if (field === 'weekly_expenses' || field === 'delivery_enabled' || field === 'delivery_fee' || field === 'free_delivery_above' || field === 'min_delivery_total') render();
     }
 
     async function toggleProductInSale(prodId, active) {
@@ -1624,7 +2321,7 @@
         }).eq('id', p.id);
       }
       await sb.from('sale_config').update({ is_open: true }).eq('id', 1);
-      showToast('המכירה משבוע שעבר שוכפלה ומוכנה!', 'success');
+      showToast('המכירה משבוע שעבר שוכפלה', 'success');
       await fetchPublicData();
     }
 
@@ -1640,17 +2337,22 @@
 
     async function deleteCategory(catId) {
       await sb.from('categories').delete().eq('id', catId);
+      showToast('הקטגוריה הוסרה', 'info');
       await fetchPublicData();
     }
 
     function openProductModal(prodId) {
       ui.editingProductId = prodId;
+      ui.productModalPreviewUrl = '';
+      ui.productModalUploading = false;
       ui.productModalOpen = true;
       render();
     }
 
     function closeProductModal() {
       ui.editingProductId = null;
+      ui.productModalPreviewUrl = '';
+      ui.productModalUploading = false;
       ui.productModalOpen = false;
       render();
     }
@@ -1660,16 +2362,21 @@
       if (!file) return;
       const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
       const fileName = `prod-${Date.now()}.${ext}`;
+      ui.productModalUploading = true;
       showToast('מעלה תמונה...', 'info');
       const { error } = await sb.storage.from('bakery-images').upload(fileName, file, { upsert: true });
+      ui.productModalUploading = false;
       if (error) {
         showToast('שגיאה בהעלאת התמונה', 'error');
         return;
       }
       const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/bakery-images/${fileName}`;
+      ui.productModalPreviewUrl = publicUrl;
       const hidden = document.getElementById('pm-image-url');
       if (hidden) hidden.value = publicUrl;
-      showToast('התמונה הועלתה בהצלחה!', 'success');
+      const preview = document.getElementById('pm-preview-img');
+      if (preview) preview.src = publicUrl;
+      showToast('התמונה הועלתה בהצלחה', 'success');
     }
 
     async function saveProductForm(e) {
@@ -1700,6 +2407,7 @@
 
     async function deleteProduct(prodId) {
       await sb.from('products').delete().eq('id', prodId);
+      showToast('המוצר נמחק', 'info');
       await fetchPublicData();
     }
 
@@ -1737,17 +2445,19 @@
       await sb.from('products').update({ sold_count: 0 }).neq('id', '');
       await sb.from('orders').delete().neq('id', '');
       await sb.from('sale_config').update({ is_open: false, weekly_expenses: 0 }).eq('id', 1);
-      showToast('המכירה נשמרה בהיסטוריה ונסגרה', 'success');
+      showToast('המכירה נשמרה בארכיון ונסגרה', 'success');
       await Promise.all([fetchPublicData(), fetchAdminData()]);
     }
 
+    // =========================================================================
+    // AUTH & INIT
+    // =========================================================================
     sb.auth.onAuthStateChange(async (event, session) => {
       const email = (session?.user?.email || '').toLowerCase();
       if (email && ADMIN_EMAILS.includes(email)) {
         ui.adminAuthed = true;
         ui.adminEmail = email;
-        if (!ui.trackingOrderId && !ui.previewingCustomer) {
-          ui.route = 'admin';
+        if (!ui.trackingOrderId && !ui.previewingCustomer && ui.route === 'admin') {
           await fetchAdminData();
         }
       }
